@@ -112,3 +112,4 @@
 #saved-templates{font-size:12px}#saved-templates>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;margin-bottom:6px}#saved-templates button{padding:5px 8px;overflow-wrap:anywhere}
 .history-heading #save-template{padding:5px 8px;font-size:10px}
 .case-picks{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}.case-picks button{padding:8px 4px;background:#fffefa;border-color:var(--line);font-size:12px}
+.case-picks [data-case-preset="case-bauhaus"]{grid-column:1/-1}
