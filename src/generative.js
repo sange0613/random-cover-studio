@@ -13,7 +13,32 @@ const foldRoutes=[
  ['中段断开','yxyx',{x:.07,y:.07,w:.86,h:.86,share:.48,gap:.17}]
 ];
 
+function gridFolds(s){
+ const seed=s.freeSeed??3011,random=seeded(seed);
+ function cuts(setting){
+  const first=setting?Number(setting)/100:.29+random()*.4;
+  const rest=.30+random()*.38;
+  return [.065,.065+.87*first,.065+.87*(first+(1-first)*rest),.935];
+ }
+ const xs=cuts(s.foldSplitX),ys=cuts(s.foldSplitY);
+ const paragraphs=String(s.freeParagraphs??'').split(/\n\s*\n/).filter(value=>value.trim());
+ const blocks=[['title',s.title],['subtitle',s.subtitle],['name',s.brand],['date',s.kicker],
+  ...paragraphs.slice(0,5).map((value,i)=>['paragraph',i===4?paragraphs.slice(4).join('\n\n'):value])]
+  .filter(([,value])=>String(value??'').trim());
+ const flipX=random()<.5,flipY=random()<.5;
+ const corners=[[0,0],[2,1],[1,2],[0,2],[2,0],[1,0],[0,1],[1,1],[2,2]];
+ const items=blocks.map(([kind,value],i)=>{
+  const [col,row]=corners[i],x=flipX?2-col:col,y=flipY?2-row:row;
+  const sideways=i===1||i>1&&i%3===0;
+  return {kind,value:String(value),x:xs[x]+.009,y:ys[y]+.009,
+   w:xs[x+1]-xs[x]-.018,h:ys[y+1]-ys[y]-.018,
+   rotate:sideways?(flipX?-90:90):0,align:flipX?'right':'left',
+   size:kind==='title'?.15:kind==='name'?.063:.044};
+ });
+ return {name:'多段交点',items,rules:false,seed};
+}
 export function generateFoldComposition(s){
+ if(s.freeFold==='grid')return gridFolds(s);
  const seed=s.freeSeed??3011;
  const random=seeded(seed);
  random();

@@ -344,7 +344,7 @@ $('fold-compose').addEventListener('click',()=>{
   state.ratio=ratio;
   state.freeParagraphs=paragraphs;
  }
- state.freeFold=true;
+ state.freeFold='grid';
  state.freeSeed=Math.floor(Math.random()*2147483647);
  state.serial++;
  sync();edited();remember('折线构图');
@@ -385,11 +385,20 @@ function showSavedTemplates(){
   const row=document.createElement('div');
   const apply=document.createElement('button');
   apply.textContent=entry.name;
+  if(entry.thumbnail){
+   const thumbnail=document.createElement('img');
+   thumbnail.src=entry.thumbnail;thumbnail.alt='';thumbnail.width=34;thumbnail.height=44;
+   apply.prepend(thumbnail);
+  }
   apply.addEventListener('click',()=>{
    if(!studioReady)return;
    const preset=catalog.find(p=>p.id===entry.presetId);
-   selectMode(preset.index,{preserveCopy:true});
-   Object.assign(state,entry.state,{layout:preset.index});
+   const currentParagraphs=state.freeParagraphs;
+   const next=selectionDraft(preset.index,{preserveCopy:true});
+   state={...next,...structuredClone(entry.state),layout:preset.index,freeParagraphs:currentParagraphs};
+   mode=state.combination?'combine':String(state.layout);
+   copyEdited=true;
+   refreshSelectedSample();
    sync();edited();showStyles();toast('已套用模板，当前文字和图片已保留');
   });
   const remove=document.createElement('button');
@@ -406,7 +415,10 @@ $('save-template').addEventListener('click',()=>{
  if(!name)return;
  const settings=structuredClone(state);
  for(const field of [...masterFields,'freeParagraphs','layout','serial'])delete settings[field];
- if(updateTemplates([{name,presetId:preset.id,state:settings},...savedTemplates])){
+ const thumb=document.createElement('canvas');
+ render(thumb,state,image,100);
+ const thumbnail=thumb.toDataURL('image/webp',.74);
+ if(updateTemplates([{name,presetId:preset.id,state:settings,thumbnail},...savedTemplates])){
   $('saved-templates').parentElement.open=true;
   toast('已保存到我的模板');
  }
