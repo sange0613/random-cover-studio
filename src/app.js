@@ -91,7 +91,7 @@ function selectionDraft(value,options={}){
  const previous={...state},keepCopy=copyEdited||options.preserveCopy,keepPalette=(Boolean(state.paletteId)||options.preservePalette)&&!options.resetPalette;
  let next=structuredClone(state);
 next.layout=index;next.combination=null;
- if(['master','folder','recommendation'].includes(p.source)){next=applyMaster(next,p,index);if(!keepCopy)Object.assign(next,p.copy);if(!userUploaded){next.zoom=1;next.pan=50;next.panY=50;}}
+ if(['master','folder','recommendation'].includes(p.source)){next=applyMaster(next,p,index);next.font=p.font||'auto';if(!keepCopy)Object.assign(next,p.copy);if(!userUploaded){next.zoom=1;next.pan=50;next.panY=50;}}
  if(p.source==='generative'){if(!next.freeTypography||options.resetPalette){next.freeTypography={heading:'bold',body:'sans'};next.freeDesign='custom';}if(!keepCopy)Object.assign(next,p.copy);next.freeParagraphs??=copyEdited?(next.body||''):p.copy.freeParagraphs;next.freeSeed=options.keepSeed?next.freeSeed:Math.floor(Math.random()*2147483647);next.freeFreedom??=65;next.ratio='3:4';next.font='auto';next.fontSize=110;if(!keepPalette)[next.bg,next.fg,next.accent]=p.colors;}
  if(p.source==='observed'){next.referenceKey=p.composition.slice(9);[next.bg,next.fg,next.accent]=p.colors;next.font='auto';next.fontSize=110;next.layers={...allLayers};if(!keepCopy)Object.assign(next,p.copy);}
  if(keepCopy)next=preserveCopy(previous,next,masterFields);
@@ -295,6 +295,16 @@ $('save-template').addEventListener('click',()=>{
  }
 });
 showSavedTemplates();
+
+document.querySelectorAll('[data-case-preset]').forEach(button=>button.addEventListener('click',()=>{
+ if(!studioReady)return;
+ const preset=catalog.find(p=>p.id===button.dataset.casePreset);
+ selectMode(catalog.indexOf(preset),{resetPalette:true,preserveCopy:copyEdited});
+ $('style-group').value='全部样式';
+ $('style-source').value='案例封面';
+ $('style-search').value='';
+ showStyles();
+}));
 
 let cropMode=false;
 let drag=null;

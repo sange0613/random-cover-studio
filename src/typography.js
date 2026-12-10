@@ -1,12 +1,12 @@
 export const typography={
- song:{family:'"Songti SC", "Noto Serif CJK SC", SimSun, serif',weight:'600'},
+ song:{family:'"Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", SimSun, serif',weight:'600'},
  kai:{family:'"Kaiti SC", KaiTi, "Songti SC", serif',weight:'400'},
  geometric:{family:'"Avenir Next", "Century Gothic", "PingFang SC", sans-serif',weight:'700'},
  humanist:{family:'"Gill Sans", "Microsoft YaHei", "PingFang SC", sans-serif',weight:'500'},
  rounded:{family:'"Arial Rounded MT Bold", "Yuanti SC", "PingFang SC", sans-serif',weight:'500'},
  editorial:{family:'"Bodoni Moda", "Didot", "Songti SC", serif',weight:'400'},
  light:{family:'"Helvetica Neue", "PingFang SC", sans-serif',weight:'200'},
- bold:{family:'"Helvetica Neue", "PingFang SC", sans-serif',weight:'800'},
+ bold:{family:'"Source Han Sans SC", "Noto Sans CJK SC", "Helvetica Neue", "PingFang SC", sans-serif',weight:'800'},
  condensed:{family:'"Arial Narrow", "PingFang SC", sans-serif',weight:'700'},
  script:{family:'"Snell Roundhand", "Kaiti SC", "Songti SC", cursive',weight:'400'},
  mono:{family:'"Menlo", "PingFang SC", monospace',weight:'400'}
