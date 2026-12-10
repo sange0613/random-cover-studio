@@ -121,7 +121,7 @@ function selectionDraft(value,options={}){
  let next=structuredClone(state);
 next.layout=index;next.combination=null;
  if(['master','folder','recommendation'].includes(p.source)){next=applyMaster(next,p,index);next.font=p.font||'auto';if(!keepCopy)Object.assign(next,p.copy);if(!userUploaded){next.zoom=1;next.pan=50;next.panY=50;}}
- if(p.source==='generative'){if(!next.freeTypography||options.resetPalette){next.freeTypography={heading:'bold',body:'sans'};next.freeDesign='custom';}if(!keepCopy)Object.assign(next,p.copy);next.freeParagraphs??=copyEdited?(next.body||''):p.copy.freeParagraphs;next.freeSeed=options.keepSeed?next.freeSeed:Math.floor(Math.random()*2147483647);next.freeFreedom??=65;next.ratio='3:4';next.font='auto';next.fontSize=110;if(!keepPalette)[next.bg,next.fg,next.accent]=p.colors;}
+ if(p.source==='generative'){next.freeFold=false;if(!next.freeTypography||options.resetPalette){next.freeTypography={heading:'bold',body:'sans'};next.freeDesign='custom';}if(!keepCopy)Object.assign(next,p.copy);next.freeParagraphs??=copyEdited?(next.body||''):p.copy.freeParagraphs;next.freeSeed=options.keepSeed?next.freeSeed:Math.floor(Math.random()*2147483647);next.freeFreedom??=65;next.ratio='3:4';next.font='auto';next.fontSize=110;if(!keepPalette)[next.bg,next.fg,next.accent]=p.colors;}
  if(p.source==='observed'){next.ratio=p.ratio;next.referenceKey=p.composition.slice(9);[next.bg,next.fg,next.accent]=p.colors;next.font='auto';next.fontSize=110;next.layers={...allLayers};if(!keepCopy)Object.assign(next,p.copy);}
  if(keepCopy)next=preserveCopy(previous,next,masterFields);
  if(keepPalette){for(const key of ['bg','fg','accent','photoInk','paletteId'])next[key]=previous[key];}else{delete next.paletteId;delete next.photoInk;}
@@ -291,6 +291,22 @@ studioReady=true;showStyles();
 function enlargeCover(){if(!image)return;render($('large-cover'),state,image,1440);$('large-cover-title').textContent=catalog[state.layout].name;$('cover-dialog').showModal();}
 $('enlarge-preview').addEventListener('click',enlargeCover);$('preview').addEventListener('click',()=>{if(!cropMode)enlargeCover();});$('preview').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enlargeCover();}});$('close-cover').addEventListener('click',()=>$('cover-dialog').close());
 
+$('fold-compose').addEventListener('click',()=>{
+ if(!studioReady||!image)return;
+ rememberBeforeRandom();
+ if(catalog[state.layout].source!=='generative'){
+  const ratio=state.ratio;
+  const paragraphs=state.freeParagraphs||state.body||'';
+  selectMode(catalog.findIndex(p=>p.source==='generative'),{preserveCopy:true,preservePalette:true});
+  state.ratio=ratio;
+  state.freeParagraphs=paragraphs;
+ }
+ state.freeFold=true;
+ state.freeSeed=Math.floor(Math.random()*2147483647);
+ state.serial++;
+ sync();edited();remember('折线构图');
+ toast('已生成折线构图');
+});
 $('enter-generative').addEventListener('click',()=>{selectMode(catalog.findIndex(p=>p.source==='generative'));$('style-group').value='自由构图';$('style-source').value='全部';$('style-search').value='';showStyles();});
 $('regenerate').addEventListener('click',()=>{rememberBeforeRandom();state.freeSeed=Math.floor(Math.random()*2147483647);if(state.freeShuffleDesign){state=applyGenerativeStyle(state,generativeStyles[Math.floor(Math.random()*generativeStyles.length)]);sync();}state.serial++;edited();remember();toast('已重新构图 · 文案与配色保留');});
 $('free-paragraphs').addEventListener('input',()=>{state.freeParagraphs=$('free-paragraphs').value;edited();});
@@ -298,7 +314,7 @@ $('free-freedom').addEventListener('input',()=>{state.freeFreedom=Number($('free
 for(const [id,key] of [['free-rules','freeRules'],['free-photo','freePhoto']])$(id).addEventListener('change',()=>{state[key]=$(id).checked;edited();});
 
 for(const [value,label] of [['auto','随机 · 全部路线'],...structureNames.map((label,i)=>[String(i),label])]){const o=document.createElement('option');o.value=value;o.textContent=label;$('free-route').append(o);}
-$('free-route').addEventListener('change',()=>{state.freeRoute=$('free-route').value;edited();});$('free-overlay').addEventListener('change',()=>{state.freeOverlay=$('free-overlay').checked;edited();});
+$('free-route').addEventListener('change',()=>{state.freeRoute=$('free-route').value;state.freeFold=false;edited();});$('free-overlay').addEventListener('change',()=>{state.freeOverlay=$('free-overlay').checked;edited();});
 
 for(const p of [{id:'custom',name:'保留当前字体与配色'},...generativeStyles]){const o=document.createElement('option');o.value=p.id;o.textContent=p.name;$('free-design').append(o);}
 $('free-design').addEventListener('change',()=>{const p=generativeStyles.find(p=>p.id===$('free-design').value);if(p)state=applyGenerativeStyle(state,p);else{state.freeDesign='custom';state.freeBodyInk=undefined;}sync();edited();});$('free-shuffle-design').addEventListener('change',()=>{state.freeShuffleDesign=$('free-shuffle-design').checked;});

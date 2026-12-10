@@ -138,3 +138,4 @@
 #reference-baseline canvas{position:relative}
 #reference-baseline .reference-overlay-image{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 #reference-opacity-control{display:flex;justify-content:space-between;margin-top:10px}
+#fold-compose{background:#303c34;color:#fff;border-color:#303c34;font-weight:600}
