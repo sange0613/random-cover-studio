@@ -319,7 +319,7 @@ $('remove-case-photo').addEventListener('click',()=>{
 $('upload').addEventListener('change',async()=>{const file=$('upload').files[0];$('upload').value='';if(!file)return;if(!file.type.startsWith('image/'))return toast('请选择 JPG、PNG、WebP 等图片文件');const version=++uploadVersion;const url=URL.createObjectURL(file);try{let img=await loadImage(url);img.historySource=file;if(version!==uploadVersion)return;image=img;imageName=file.name;userUploaded=true;state.zoom=1;state.pan=50;state.panY=50;sync();edited();toast('案例图已替换，可调整裁切');}catch{toast('这张图片无法读取，请换一张 JPG 或 PNG');}finally{URL.revokeObjectURL(url);}});
 $('export-quality').addEventListener('change',()=>{state.exportQuality=$('export-quality').value;edited();});
 $('export').addEventListener('click',async()=>{if(!image)return;const button=$('export');button.disabled=true;try{try{await loadTitleFont(state.font);}catch{return toast('所选字体未加载，暂时无法按该字体导出');}if(!userUploaded){await loadPresetSample(catalog[state.layout]);if(!userUploaded)image=sampleImages.get(catalog[state.layout].id)||image;}await document.fonts.ready;const output=document.createElement('canvas');const size=currentExportSize();render(output,state,image,size.width);const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'));if(!blob)throw Error('export');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Cover-${output.width}x${output.height}-${String(state.serial).padStart(3,'0')}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast(`无损 PNG 已导出 · ${output.width} × ${output.height} px${size.limited?' · 已达浏览器尺寸上限':''}`);output.width=1;output.height=1;}catch{toast('当前浏览器无法完成此尺寸导出，请关闭其他页面后重试');}finally{button.disabled=false;}});
-try{image=await loadImage('/public/example.svg');defaultSampleImage=image;$('style-group').value='全部样式';$('style-source').value='新参考 · 40款';selectMode(catalog.findIndex(p=>p.id==='aranya-1'));
+try{image=await loadImage('/public/example.svg');defaultSampleImage=image;$('style-group').value='全部样式';$('style-source').value='全部';selectMode(catalog.findIndex(p=>p.id==='aranya-1'));
  Object.assign(state,{
   title:'光落在日常',subtitle:'让自然光成为空间的一部分',brand:'空间设计案例',
   eyebrow:'SELECTED WORKS',kicker:'光线与材质',right:'01',
@@ -380,7 +380,11 @@ function updateTemplates(next){
 function showSavedTemplates(){
  const list=$('saved-templates');
  list.replaceChildren();
- if(!savedTemplates.length){list.textContent='还没有保存的模板';return;}
+ $('saved-template-count').textContent=String(savedTemplates.length);
+ if(!savedTemplates.length){
+  list.textContent='这个浏览器还没有保存的模板。可在下方选择内置版式。';
+  return;
+ }
  savedTemplates.forEach((entry,index)=>{
   const row=document.createElement('div');
   const label=document.createElement('span');
@@ -471,6 +475,7 @@ $('save-template-form').addEventListener('submit',async event=>{
  finally{submit.disabled=false;}
 });
 showSavedTemplates();
+if(savedTemplates.length)$('saved-templates').parentElement.open=true;
 
 document.querySelectorAll('[data-case-preset]').forEach(button=>button.addEventListener('click',()=>{
  if(!studioReady)return;
