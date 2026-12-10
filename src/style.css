@@ -142,3 +142,21 @@
 .generation-panel .recolor-button{background:#e8ede4;color:#304431;border-color:#cbd6c6}.generation-panel .recolor-button:hover{background:#dfe7d9}.recolor-button .random-copy small{color:#526450}.generation-secondary{grid-template-columns:1fr}
 #saved-templates button:first-child{display:flex;align-items:center;gap:7px;text-align:left}#saved-templates img{object-fit:contain;flex:none}
 #saved-templates>div{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}.saved-template-label{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+
+.workspace-nav{display:none}
+#image-dialog{width:min(480px,94vw);margin:auto}
+.image-control-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.image-control-row .image-actions{display:grid;gap:5px}
+.image-control-row :is(label,button){padding:8px 5px;text-align:center;font-size:12px}
+#image-dialog .image-status{margin-top:12px}
+#image-dialog #start-image-crop{margin-top:12px}
+#open-images{padding:6px 9px;white-space:nowrap;font-size:11px}
+#regenerate{width:100%;padding:8px}
+#generative-controls{margin:0;padding:0;border:0}
+@media(max-width:850px){
+ .workspace-nav{display:flex;position:sticky;top:0;z-index:5;gap:6px;padding:6px 12px;background:#faf9f5;border-bottom:1px solid var(--line)}
+ .workspace-nav button{flex:1;padding:8px;font-size:12px}
+ .workspace>:is(.editor,.studio,.inspector){scroll-margin-top:52px}
+ .canvas-toolbar{height:auto;min-height:62px;flex-wrap:wrap;padding-block:8px}
+ .preview-actions{flex-wrap:wrap}
+}

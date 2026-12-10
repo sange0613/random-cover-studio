@@ -107,7 +107,7 @@ function filtered(){return filterStyles($('style-group').value||'全部样式',$
 const allLayers=Object.fromEntries(Object.keys(layerNames).map(key=>[key,true]));
 function updateStyleNote(){
  const p=catalog[state.layout],isMaster=p.source==='master',isFolder=['folder','recommendation'].includes(p.source),isGenerative=p.source==='generative';
- document.querySelector('label[for="brand"]').textContent=isGenerative?'名称 / 作者':'品牌文字';document.querySelector('label[for="kicker"]').textContent=isGenerative?'日期 / 时间':'角标 / 落款';$('generative-controls').hidden=!isGenerative;$('generative-actions').hidden=!isGenerative;if(isGenerative)$('free-structure').textContent='当前结构：'+generateComposition(state).name+' · 方案 '+(state.freeSeed??3011); 
+ document.querySelector('label[for="brand"]').textContent=isGenerative?'名称 / 作者':'品牌文字';document.querySelector('label[for="kicker"]').textContent=isGenerative?'日期 / 时间':'角标 / 落款';$('generative-controls').hidden=!isGenerative;$('paragraph-editor').hidden=!isGenerative;$('generative-actions').hidden=!isGenerative;if(isGenerative)$('free-structure').textContent='当前结构：'+generateComposition(state).name+' · 方案 '+(state.freeSeed??3011);
  $('selected-text-fields').hidden=!(isMaster||isFolder);
  const visibleFields=isGenerative?['brand']:isFolder?p.fields:isMaster?({tea:['brand','vertical','left','right','body'],forest:['brand','eyebrow'],fields:['left','right','metaLeft','metaRight','body','fineprint']}[p.composition.slice(7)]):[];
  for(const key of masterFields.filter(k=>!['title','subtitle','kicker'].includes(k))){$(key).hidden=!visibleFields.includes(key);document.querySelector('label[for="'+key+'"]').hidden=!visibleFields.includes(key);}
@@ -370,7 +370,15 @@ $('free-route').addEventListener('change',()=>{state.freeRoute=$('free-route').v
 for(const p of [{id:'custom',name:'保留当前字体与配色'},...generativeStyles]){const o=document.createElement('option');o.value=p.id;o.textContent=p.name;$('free-design').append(o);}
 $('free-design').addEventListener('change',()=>{const p=generativeStyles.find(p=>p.id===$('free-design').value);if(p)state=applyGenerativeStyle(state,p);else{state.freeDesign='custom';state.freeBodyInk=undefined;}sync();edited();});$('free-shuffle-design').addEventListener('change',()=>{state.freeShuffleDesign=$('free-shuffle-design').checked;});
 
-$('regenerate-main').addEventListener('click',()=>$('regenerate').click());
+$('open-images').addEventListener('click',()=>$('image-dialog').showModal());
+$('close-images').addEventListener('click',()=>$('image-dialog').close());
+$('start-image-crop').addEventListener('click',()=>{
+ $('image-dialog').close();
+ if($('crop-mode').getAttribute('aria-pressed')!=='true')$('crop-mode').click();
+});
+document.querySelectorAll('[data-jump]').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelector('.'+button.dataset.jump).scrollIntoView({block:'start'});
+}));
 
 const templateStorageKey='cover-studio:personal-templates';
 let savedTemplates=[];
