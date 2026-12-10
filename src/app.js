@@ -1,5 +1,5 @@
 import {resolveTypography} from './typography.js';
-import {historyLimit,packHistory,unpackHistory,readHistory,writeHistory} from './history.js';
+import {historyLimit,packHistory,unpackHistory,readHistory,writeHistory,templateAssets} from './history.js';
 import {exportDimensions} from './export-quality.js';
 import {styleFamilies,styleFamily,filterStyles,familyCount} from './style-families.js';
 import {generateComposition,structureNames} from './generative.js';
@@ -383,45 +383,79 @@ function showSavedTemplates(){
  if(!savedTemplates.length){list.textContent='还没有保存的模板';return;}
  savedTemplates.forEach((entry,index)=>{
   const row=document.createElement('div');
-  const apply=document.createElement('button');
-  apply.textContent=entry.name;
+  const label=document.createElement('span');
+  label.className='saved-template-label';
+  label.textContent=entry.name;
   if(entry.thumbnail){
    const thumbnail=document.createElement('img');
    thumbnail.src=entry.thumbnail;thumbnail.alt='';thumbnail.width=34;thumbnail.height=44;
-   apply.prepend(thumbnail);
+   label.prepend(thumbnail);
   }
-  apply.addEventListener('click',()=>{
+  const apply=document.createElement('button');
+  apply.textContent='应用';
+  apply.setAttribute('aria-label','应用模板 '+entry.name);
+  apply.addEventListener('click',async()=>{
    if(!studioReady)return;
-   const preset=catalog.find(p=>p.id===entry.presetId);
-   const currentParagraphs=state.freeParagraphs;
-   const next=selectionDraft(preset.index,{preserveCopy:true});
-   state={...next,...structuredClone(entry.state),layout:preset.index,freeParagraphs:currentParagraphs};
-   mode=state.combination?'combine':String(state.layout);
-   copyEdited=true;
-   refreshSelectedSample();
-   sync();edited();showStyles();toast('已套用模板，当前文字和图片已保留');
+   const index=catalog.findIndex(p=>p.id===entry.presetId);
+   if(index<0)return;
+   apply.disabled=true;
+   try{
+    const preset=catalog[index];
+    const assets=entry.id?await templateAssets(entry.id):null;
+    if(entry.id&&!assets)throw Error('Missing saved images');
+    await loadPresetSample(preset);
+    const [photo,background]=await Promise.all([
+     assets?.photo?loadImage(assets.photo):null,
+     assets?.background?loadImage(assets.background):null
+    ]);
+    await loadTitleFont(entry.state.font).catch(()=>{});
+    rememberBeforeRandom();
+    const next=selectionDraft(index,{preserveCopy:!entry.id,resetPalette:true});
+    state={...next,...structuredClone(entry.state),layout:index};
+    if(entry.id){
+     image=photo||sampleImages.get(preset.id)||defaultSampleImage;
+     backgroundImage=background;
+     userUploaded=Boolean(assets.userUploaded&&photo);
+     imageName=assets.imageName||'示例图';
+     backgroundName=assets.backgroundName||'';
+    }else if(!userUploaded){
+     image=sampleImages.get(preset.id)||defaultSampleImage;
+    }
+    mode=state.combination?'combine':String(index);
+    copyEdited=true;
+    sync();edited();showStyles();remember('应用模板');
+    toast(entry.id?'已恢复保存的封面':'已应用旧模板的样式');
+   }catch{toast('模板读取失败，当前封面已保留');}
+   finally{apply.disabled=false;}
   });
   const remove=document.createElement('button');
   remove.textContent='移除';
   remove.setAttribute('aria-label','移除模板 '+entry.name);
-  remove.addEventListener('click',()=>updateTemplates(savedTemplates.filter((_,i)=>i!==index)));
-  row.append(apply,remove);list.append(row);
+  remove.addEventListener('click',()=>{if(updateTemplates(savedTemplates.filter((_,i)=>i!==index))&&entry.id)templateAssets(entry.id,null).catch(()=>{});});
+  row.append(label,apply,remove);list.append(row);
  });
 }
-$('save-template').addEventListener('click',()=>{
- if(!studioReady)return;
+$('save-template').addEventListener('click',async()=>{
+ if(!studioReady||!image)return;
  const preset=catalog[state.layout];
  const name=window.prompt('模板名称',state.title.replace(/\s+/g,' ').trim()||preset.name)?.trim().slice(0,60);
  if(!name)return;
  const settings=structuredClone(state);
- for(const field of [...masterFields,'freeParagraphs','layout','serial'])delete settings[field];
+
  const thumb=document.createElement('canvas');
  render(thumb,state,image,100);
  const thumbnail=thumb.toDataURL('image/webp',.74);
- if(updateTemplates([{name,presetId:preset.id,state:settings,thumbnail},...savedTemplates])){
+ const id=crypto.randomUUID();
+ try{
+  await templateAssets(id,{
+   photo:image.historySource||image.src,background:backgroundImage&&(backgroundImage.historySource||backgroundImage.src),
+   userUploaded,imageName,backgroundName
+  });
+ }catch{toast('模板图片未能保存');return;}
+ if(updateTemplates([{id,name,presetId:preset.id,state:settings,thumbnail},...savedTemplates])){
   $('saved-templates').parentElement.open=true;
   toast('已保存到我的模板');
- }
+ }else templateAssets(id,null).catch(()=>{});
 });
 showSavedTemplates();
 

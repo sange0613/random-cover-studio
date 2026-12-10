@@ -141,3 +141,4 @@
 #fold-compose{background:#303c34;color:#fff;border-color:#303c34;font-weight:600}
 .generation-panel .recolor-button{background:#e8ede4;color:#304431;border-color:#cbd6c6}.generation-panel .recolor-button:hover{background:#dfe7d9}.recolor-button .random-copy small{color:#526450}.generation-secondary{grid-template-columns:1fr}
 #saved-templates button:first-child{display:flex;align-items:center;gap:7px;text-align:left}#saved-templates img{object-fit:contain;flex:none}
+#saved-templates>div{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}.saved-template-label{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
