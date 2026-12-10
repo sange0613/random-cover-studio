@@ -92,3 +92,15 @@
 .image-status{display:grid;gap:5px;padding:9px 10px;margin-bottom:14px;background:#eeeee7;border:1px solid var(--line);font-size:11px;color:#51584f;overflow-wrap:anywhere}
 .type-tools{border-top:1px solid var(--line);padding:13px 0 11px}.type-tools select{margin-bottom:10px}
 #font-specimen{white-space:pre-line;overflow-wrap:anywhere;max-height:84px;overflow:auto;background:#fffefa;border:1px solid var(--line);padding:8px 10px;margin:8px 0 0;font-size:22px;line-height:1.2}
+
+.editor .primary-fields{display:block}
+.editor .field-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.editor .field-top[hidden]{display:none}
+.editor .field-top span{font-size:10px;color:#646b61;font-variant-numeric:tabular-nums}
+.editor textarea{line-height:1.5;resize:vertical;display:block;width:100%}
+.editor textarea[hidden]{display:none}
+.editor #title{min-height:78px;font-size:20px}
+.editor #subtitle{min-height:63px;font-size:14px}
+.editor textarea:focus{outline:2px solid #657e68;outline-offset:1px}
+.editor .image-status{margin-top:14px}
+.editor #reset-title-size{margin-left:8px;white-space:nowrap}

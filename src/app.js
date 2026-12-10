@@ -27,6 +27,11 @@ function toast(message){$('toast').textContent=message;$('toast').classList.add(
 function fitPreview(){const canvas=$('preview'),stage=canvas.parentElement,css=getComputedStyle(stage),w=stage.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight),h=stage.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom),ratio=canvas.width/canvas.height;if(w<=0||h<=0)return;const width=Math.min(w,h*ratio);canvas.style.width=Math.floor(width)+'px';canvas.style.height=Math.floor(width/ratio)+'px';}
 new ResizeObserver(fitPreview).observe($('preview').parentElement);
 function updateEditorPreview(){
+ for(const key of ['title','subtitle']){
+  $(key+'-count').textContent=`${$(key).value.length} / ${$(key).maxLength}`;
+ }
+ $('font-value').value=Math.round(state.fontSize/110*100)+'%';
+ $('reset-title-size').disabled=state.fontSize===110;
  const specimen=$('font-specimen');
  specimen.textContent=state.title.trim()||'案例封面 / PROJECT';
  const font=resolveTypography(state.font,state.layout);
@@ -59,6 +64,7 @@ function restoreHistory(i,notify=true){const entry=history[i];if(!entry)return;s
 $('history-prev').addEventListener('click',()=>restoreHistory(active<0?0:active+1));
 $('history-next').addEventListener('click',()=>{if(active>0)restoreHistory(active-1);});
 function showHistory(){const root=$('history');root.replaceChildren();history.forEach((entry,i)=>{const b=document.createElement('button');b.className='history-card'+(i===active?' active':'');b.title=`${entry.kind||'记录'} · ${names[entry.state.layout]}`;b.setAttribute('aria-label',`恢复记录 ${history.length-i} · ${names[entry.state.layout]}`);const img=document.createElement('img');img.src=entry.thumbnail;img.alt=names[entry.state.layout];const number=document.createElement('span');number.textContent=String(history.length-i).padStart(2,'0');b.append(img,number);b.addEventListener('click',()=>restoreHistory(i));root.append(b);});if(!history.length){const p=document.createElement('p');p.className='history-empty';p.textContent='随机封面自动保存，可随时回到上一张。';root.append(p);}$('count').textContent=history.length;updateHistoryNavigation();root.children[active]?.scrollIntoView({block:'nearest',inline:'nearest'});}
+$('reset-title-size').addEventListener('click',()=>{state.fontSize=110;$('font-size').value=110;edited();});
 $('font').addEventListener('change',()=>{state.font=$('font').value;edited();});
 function filtered(){return filterStyles($('style-group').value||'全部样式',$('style-search').value,$('style-source').value||'全部');}
 const allLayers=Object.fromEntries(Object.keys(layerNames).map(key=>[key,true]));
@@ -69,7 +75,7 @@ function updateStyleNote(){
  const visibleFields=isGenerative?['brand']:isFolder?p.fields:isMaster?({tea:['brand','vertical','left','right','body'],forest:['brand','eyebrow'],fields:['left','right','metaLeft','metaRight','body','fineprint']}[p.composition.slice(7)]):[];
  for(const key of masterFields.filter(k=>!['title','subtitle','kicker'].includes(k))){$(key).hidden=!visibleFields.includes(key);document.querySelector('label[for="'+key+'"]').hidden=!visibleFields.includes(key);}
  $('subtitle').hidden=(isMaster&&p.composition==='master:fields')||(isFolder&&!p.fields.includes('subtitle'));
- $('kicker').hidden=isFolder&&!p.fields.includes('kicker');document.querySelector('label[for="kicker"]').hidden=$('kicker').hidden;document.querySelector('label[for="subtitle"]').hidden=$('subtitle').hidden;
+ $('kicker').hidden=isFolder&&!p.fields.includes('kicker');document.querySelector('label[for="kicker"]').hidden=$('kicker').hidden;document.querySelector('label[for="subtitle"]').parentElement.hidden=$('subtitle').hidden;
  document.querySelector('[data-ratio="original"]').hidden=!(isMaster||isFolder);
  $('image-name').textContent=userUploaded?imageName:'示例背景 · 可上传替换';
  $('style-note').textContent=isGenerative?'参考文字海报的共同规律：密集信息、共用网格、分段横线和底部留白。每次重新构图随机调整布局和字号；导出与版本保存保留当前方案。':isFolder?`${p.note}。文字位置按原图设置，字体使用本机近似；照片窗口可上传替换。`:isMaster?`${p.credit}。${p.fontNote}`:p.source==='observed'?`视频 ${p.time} 秒 · ${p.fontNote}`:'基础排版';

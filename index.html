@@ -10,23 +10,20 @@
  <aside class="editor rail" aria-label="文字编辑面板">
   <div class="panel-heading"><h2>文字编辑</h2></div>
   
-  <div class="image-status" aria-label="已用图片">
-   <span id="photo-status">模板照片 · 示例图</span>
-   <span id="background-status">整页背景 · 未上传</span>
-  </div>
   <section class="primary-fields">
-   <label for="title">主标题</label><textarea id="title" placeholder="项目名称，可回车分行" maxlength="160" rows="3"></textarea>
-   <label for="subtitle">副标题</label><textarea id="subtitle" placeholder="项目类型、地点或一句亮点" maxlength="240" rows="3"></textarea>
-   <label for="kicker">角标 / 落款</label><textarea id="kicker" maxlength="160" rows="2"></textarea>
-   <label for="brand">品牌文字</label><textarea id="brand" maxlength="240" rows="2"></textarea>
+   <div class="field-top"><label for="title">主标题</label><span id="title-count" aria-hidden="true"></span></div><textarea id="title" placeholder="项目名称，可回车分行" maxlength="160" rows="3"></textarea>
+   <div class="field-top"><label for="subtitle">副标题</label><span id="subtitle-count" aria-hidden="true"></span></div><textarea id="subtitle" placeholder="项目类型、地点或一句亮点" maxlength="240" rows="3"></textarea>
   </section>
   <section id="generative-controls" hidden><div class="generative-heading"><span>随机构图 · 测试版</span><button id="regenerate">重新构图 ↗</button></div><label for="free-design">字体与配色组合</label><select id="free-design"></select><label class="random-option"><input id="free-shuffle-design" type="checkbox"> 重新构图时也换字体配色</label><label for="free-route">构图路线</label><select id="free-route"></select><label for="free-paragraphs">分段内容</label><textarea id="free-paragraphs" maxlength="1800" rows="8" placeholder="每段之间空一行；段内回车保留换行。"></textarea><p class="field-hint">空一行分段，最多 8 个文字块。名称使用上方名称字段。</p><div class="range-label"><label for="free-freedom">变化幅度</label><output id="free-freedom-value">65</output></div><input type="range" id="free-freedom" min="0" max="100" value="65"><label class="random-option"><input id="free-rules" type="checkbox" checked> 分段细线</label><label class="random-option"><input id="free-photo" type="checkbox"> 加入照片窗口</label><label class="random-option"><input id="free-overlay" type="checkbox"> 允许双色文字叠印</label><p id="free-structure" class="field-hint"></p></section>
   <section class="type-tools" aria-label="标题样式">
    <label for="font">标题字体</label><select id="font"><option value="auto">跟随版式</option><option value="editorial">经典衬线 · Bodoni / 宋体</option><option value="light">纤细黑体 · Helvetica Light</option><option value="bold">粗黑体 · Helvetica / 苹方</option><option value="condensed">窄体 · Arial Narrow</option><option value="script">英文手写 · Snell Roundhand</option><option value="rounded">圆体 · 圆体 / Arial Rounded</option><option value="mono">等宽体 · Menlo</option><option value="song">宋体 · 编辑与展览</option><option value="kai">楷体 · 人文与手作</option><option value="geometric">几何黑体 · 建筑与品牌</option><option value="humanist">人文黑体 · 清晰阅读</option></select>
-   <div class="range-label"><label for="font-size">字号</label><output id="font-value">110</output></div><input type="range" id="font-size" min="36" max="180" value="110">
+   <div class="range-label"><label for="font-size">标题大小</label><output id="font-value">100%</output><button id="reset-title-size" type="button" class="text-button">恢复默认</button></div><input type="range" id="font-size" min="36" max="180" value="110">
    <div id="font-specimen" aria-hidden="true"></div>
   </section>
-  <details class="settings"><summary>细节文字</summary>
+  <details class="settings"><summary>落款与细节文字</summary>
+   <label for="kicker">角标 / 落款</label><textarea id="kicker" maxlength="160" rows="2"></textarea>
+   <label for="brand">品牌文字</label><textarea id="brand" maxlength="240" rows="2"></textarea>
+
    <div id="selected-text-fields">
     <label for="eyebrow">顶部小标题</label><textarea id="eyebrow" maxlength="240" rows="2"></textarea>
     <label for="vertical">中央竖排文字</label><textarea id="vertical" maxlength="240" rows="2"></textarea>
@@ -38,6 +35,10 @@
     <label for="fineprint">右侧小字</label><textarea id="fineprint" maxlength="240" rows="2"></textarea>
    </div>
   </details>
+  <div class="image-status" aria-label="已用图片">
+   <span id="photo-status">模板照片 · 示例图</span>
+   <span id="background-status">整页背景 · 未上传</span>
+  </div>
  </aside>
  <section class="studio" aria-label="封面工作台">
   <div class="canvas-toolbar"><h2>实时预览</h2><div class="preview-actions"><button id="enlarge-preview" class="text-button">放大查看</button><div class="ratio-group" aria-label="画布比例"><button data-ratio="original">原作</button><button data-ratio="3:4">3:4</button><button data-ratio="1:1">1:1</button><button data-ratio="9:16">9:16</button></div></div></div>
