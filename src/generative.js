@@ -2,32 +2,51 @@
 export const generativePreset={id:'generative-grid',source:'generative',group:'随机构图',name:'文字网格 · 随机构图',ratio:'3:4',font:'bold',colors:['#faf8ef','#171916','#7c8678'],referenceImage:'https://i.pinimg.com/736x/cd/41/08/cd410813651d36be3cea40e4bd3b2253.jpg',copy:{title:'不稳定边界\nUNSTABLE BOUNDARY',subtitle:'艺术家个展 / SOLO EXHIBITION',brand:'韩冰 / HAN BING b.1986',kicker:'2020.01.11 → 2020.03.10',freeParagraphs:'地址：上海市莫干山路50号\n17号楼2楼202室\n\n主办方：天线空间\nORGANIZER: ANTENNA SPACE\n\n边界之间，观看与被观看。\nBetween boundaries, seeing and being seen.'}};
 export function seeded(seed){let n=(Number(seed)||1)>>>0;return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
 export const structureNames=['紧密信息栈','双栏错位','分段阶梯','边角平衡','横纵交错','大字与小注','倾斜信息块','双色叠印','黑白字格','圆形与图文'];
-// Build an invisible horizontal/vertical path through uneven bands.
+const foldRoutes=[
+ ['阶梯错位','yxyx'],['侧栏折返','xyyx'],['横贯刊头','yyxx'],
+ ['对角留白','xxyy'],['上下换轴','yxxx'],['左右对页','xyxy']
+];
+
 export function generateFoldComposition(s){
  const seed=s.freeSeed??3011;
  const random=seeded(seed);
+ random();
+ const family=Math.floor(random()*foldRoutes.length);
+ const [name,axes]=foldRoutes[family];
  const mirror=random()<.5;
- const paragraphs=String(s.freeParagraphs??'').split(/\n\s*\n/).map(value=>value.trim()).filter(Boolean);
+ const reverse=random()<.5;
+ const variation=(s.freeFreedom??65)/100;
+ const sections=String(s.freeParagraphs??'').split(/\n\s*\n/).map(value=>value.trim()).filter(Boolean);
  const blocks=[['title',s.title],['subtitle',s.subtitle],['name',s.brand],['date',s.kicker],
-  ...paragraphs.slice(0,4).map((value,index)=>['paragraph',index===3?paragraphs.slice(3).join('\n\n'):value])]
+  ...sections.slice(0,6).map((value,i)=>['paragraph',i===5?sections.slice(5).join('\n\n'):value])]
   .filter(([,value])=>String(value??'').trim());
- const weights=blocks.map(([kind])=>(kind==='title'?2.1:1)*(.75+random()*.5));
- const total=weights.reduce((sum,weight)=>sum+weight,0);
  const items=[];
- let y=.065;
- blocks.forEach(([kind,value],index)=>{
-  const band=.87*weights[index]/total;
-  const sideways=(index+(mirror?1:0))%2===1;
-  const edge=index%4<2?.07:.18+random()*.21;
-  const end=.93-random()*.17;
-  const width=sideways?Math.min(.27,.12+random()*.12):end-edge;
-  const x=sideways&&index%4===1?end-width:edge;
-  items.push({kind,value:String(value),x:mirror?1-x-width:x,y,w:width,
-   h:band*.79,rotate:sideways?(mirror?-90:90):0,
-   align:mirror?'right':'left',size:kind==='title'?.16:kind==='name'?.067:.043});
-  y+=band;
- });
- return {name:'折线构图',items,rules:false,seed};
+ function place(content,box,depth=0){
+  if(!content.length)return;
+  if(content.length===1){
+   const [kind,value]=content[0];
+   const sideways=kind!=='title'&&(items.length===1||(box.h>box.w*1.25&&kind!=='paragraph'));
+   items.push({...box,kind,value:String(value),rotate:sideways?(mirror?-90:90):0,
+    align:mirror?'right':'left',size:kind==='title'?.16:kind==='name'?.065:.041});
+   return;
+  }
+  let axis=axes[depth%axes.length];
+  if(box.w<.23)axis='y';
+  if(box.h<.20)axis='x';
+  const length=axis==='x'?'w':'h';
+  const gap=.026+random()*.014;
+  const split=depth===0&&content[0][0]==='title'?1:Math.ceil(content.length/2);
+  const share=(depth===0&&split===1?.46:split/content.length)+(random()-.5)*.15*variation;
+  const firstSize=(box[length]-gap)*share;
+  const secondSize=box[length]-gap-firstSize;
+  const flip=axis==='x'?mirror:reverse&&depth===0;
+  const first={...box,[length]:firstSize,[axis]:box[axis]+(flip?secondSize+gap:0)};
+  const second={...box,[length]:secondSize,[axis]:box[axis]+(flip?0:firstSize+gap)};
+  place(content.slice(0,split),first,depth+1);
+  place(content.slice(split),second,depth+1);
+ }
+ place(blocks,{x:.065,y:.065,w:.87,h:.87});
+ return {family,name:'折线 · '+name,items,rules:false,seed};
 }
 export function generateComposition(s){
  if(s.freeFold)return generateFoldComposition(s);

@@ -11,18 +11,24 @@ test('variable paragraph plans stay inside margins and do not overlap',()=>{
  for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const a=items[i],b=items[j];assert.ok(a.x+a.w<=b.x+.0001||b.x+b.w<=a.x+.0001||a.y+a.h<=b.y+.0001||b.y+b.h<=a.y+.0001,`${seed}: ${a.kind} overlaps ${b.kind}`);}}
 });
 
-test('fold composition is seeded, reserves separate bands and never draws guides',()=>{
+test('fold composition is seeded, keeps text boxes separate and never draws guides',()=>{
  const input={freeFold:true,title:'空间的尺度',subtitle:'住宅改造',brand:'案例档案',freeParagraphs:'光线\n\n材料',freeRules:true,freePhoto:true};
+ const families=new Set();
  for(let seed=1;seed<=100;seed++){
   const state={...input,freeSeed:seed};
   const plan=generateComposition(state);
   assert.deepEqual(plan,generateComposition(state));
   assert.equal(plan.rules,false);
+  families.add(plan.family);
   assert.ok(plan.items.some(item=>Math.abs(item.rotate)===90));
   assert.ok(plan.items.some(item=>item.rotate===0));
   plan.items.forEach((item,index)=>{
    assert.ok(item.x>=0&&item.x+item.w<=1&&item.y+item.h<=1);
-   if(index)assert.ok(item.y>=plan.items[index-1].y+plan.items[index-1].h);
+   for(const other of plan.items.slice(0,index)){
+    assert.ok(item.x+item.w<=other.x+1e-8||other.x+other.w<=item.x+1e-8||
+     item.y+item.h<=other.y+1e-8||other.y+other.h<=item.y+1e-8);
+   }
   });
  }
+ assert.equal(families.size,6);
 });
