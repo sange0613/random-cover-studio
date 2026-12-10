@@ -132,3 +132,5 @@
 .top-actions .image-actions :is(label,button){min-width:0;white-space:nowrap;padding-inline:9px;font-size:11px}
 .top-actions .image-actions button:disabled{opacity:.42;cursor:default}
 @media(max-width:850px){.top-actions .image-actions{display:grid;grid-template-columns:1fr;gap:3px}.top-actions .image-actions button{min-height:26px;padding-block:4px}}
+#reference-dialog .comparison{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+#reference-dialog .current-result{position:static}

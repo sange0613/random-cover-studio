@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>封面工作室</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/src/style.css?v=image-actions-1"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>封面工作室</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/src/style.css?v=reference-review-1"></head>
 <body>
 <header class="topbar">
  <div class="identity"><h1>封面工作室</h1><span>COVER STUDIO</span></div>
@@ -80,7 +80,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="candidate-dialog" aria-labelledby="candidate-title"><div class="gallery-top"><div><h2 id="candidate-title">挑选这一轮封面</h2><p id="candidate-caption">使用你的文字与背景，点击一张即可套用。</p></div><button id="close-candidates" aria-label="关闭候选封面">关闭</button></div><div id="candidate-grid"></div><div class="candidate-footer"><span>选中后自动保存到随机记录</span><button id="regenerate-six">再生成一组 ↗</button></div></dialog>
 <dialog id="style-gallery"><div class="gallery-top"><div><h2>样式总览</h2><p>选择模板，修改文字并上传背景即可生成封面。</p></div><button id="close-gallery" aria-label="关闭样式总览">关闭</button></div><div id="gallery-grid"></div></dialog>
-<dialog id="reference-dialog"><div class="gallery-top"><div><h2>参考原图与当前封面</h2><p id="reference-caption"></p></div><button id="close-reference" aria-label="关闭原图对照">关闭</button></div><div class="comparison"><div id="reference-frames"></div><div class="current-result"><span>当前封面</span><canvas id="comparison-canvas"></canvas></div></div></dialog>
+<dialog id="reference-dialog"><div class="gallery-top"><div><h2>参考原图与当前封面</h2><p id="reference-caption"></p></div><button id="close-reference" aria-label="关闭原图对照">关闭</button></div><div class="comparison"><div id="reference-frames"></div><div id="reference-rebuild" class="current-result"><span>模板默认排版</span><div id="reference-baseline"></div></div><div class="current-result"><span>当前封面</span><canvas id="comparison-canvas"></canvas></div></div></dialog>
 <dialog id="cover-dialog"><div class="cover-dialog-top"><h2 id="large-cover-title">封面大图</h2><button id="close-cover" aria-label="关闭封面大图">关闭</button></div><div class="cover-large-stage"><canvas id="large-cover"></canvas></div></dialog>
-<script type="module" src="/src/app.js?v=image-actions-1"></script>
+<script type="module" src="/src/app.js?v=reference-review-1"></script>
 </body></html>
