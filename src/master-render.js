@@ -20,7 +20,7 @@ export function renderMaster(c,s,img,W,H,p){
  if(key==='tea'){
   rect(0,H*.498,W,H*.502,s.bg);
   if(s.layers?.text===false)return;
-  title(s.title,W*.405,H*.067,W*.19,H*.181,W*.118,serif,'400',s.accent,'center');
+  title(s.title,W*.398,H*.07,W*.204,H*.182,W*.119,serif,'400',s.accent,'center');
   const bilingual=(y,width,size,color)=>{const rows=String(s.subtitle||'').split('\n');rows.forEach((row,i)=>block(row,(W-width)/2,y+i*size*.85,width,size*1.2,size,serif,'400',color,'center',false,i===1));};
   bilingual(H*.291,W*.55,W*.046,s.accent);
   block(s.kicker,W*.27,H*.417,W*.46,H*.032,W*.030,serif,'400',s.accent,'center');
@@ -35,7 +35,7 @@ export function renderMaster(c,s,img,W,H,p){
    block(s.eyebrow,W*.15,H*.114,W*.70,H*.057,W*.059,sans,'700',s.fg,'center');
    block(s.kicker,W*.104,H*.240,W*.265,H*.040,W*.027,sans,'700',s.fg,'center');
    block(s.kicker,W*.623,H*.240,W*.265,H*.040,W*.027,sans,'700',s.fg,'center');
-   title(s.title,W*.13,H*.373,W*.74,H*.264,W*.109,sans,'700',s.fg,'center');
+   title(s.title,W*.12,H*.371,W*.76,H*.264,W*.115,sans,'700',s.fg,'center');
    block(s.subtitle,W*.22,H*.709,W*.56,H*.066,W*.036,sans,'700',s.fg,'center');
    title(s.brand,W*.107,H*.859,W*.77,H*.075,W*.121,sans,'600',s.fg,'left',true);
   }

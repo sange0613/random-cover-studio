@@ -4,6 +4,7 @@ export const folderPresets=[...folderA,...folderB].map(p=>({...p,source:'folder'
 
 // The Araki reference includes a black surround and an inset paper cover.
 const araki=folderPresets.find(p=>p.id==='folder-23');
+araki.ratio='1500:1994';
 araki.elements=[
  {type:'rect',x:0,y:0,w:1,h:1,color:'fg'},
  {type:'rect',x:.12,y:.092,w:.76,h:.775,color:'bg'},
