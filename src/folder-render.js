@@ -42,8 +42,8 @@ export function renderFolder(c,s,img,W,H,p,photoSlots=[]){
    const photo=photoSlots[e.slot??0]||img;
    c.beginPath();if(e.circle)c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);else c.rect(x,y,w,h);c.clip();
    const iw=photo.naturalWidth||photo.width,ih=photo.naturalHeight||photo.height,scale=Math.max(w/iw,h/ih)*(s.zoom||1),dw=iw*scale,dh=ih*scale;
-   if(e.gray)c.filter='grayscale(1)';c.drawImage(photo,x+(w-dw)*(s.pan??50)/100,y+(h-dh)*(s.panY??50)/100,dw,dh);c.filter='none';
-   if(s.paletteId){c.globalAlpha=.10;c.fillStyle=s.bg;c.fillRect(x,y,w,h);if(p.elements.some(t=>t.type==='text'&&inside(e,t.x+t.w/2,t.y+t.h/2))){c.globalAlpha=.22;c.fillStyle='#111713';c.fillRect(x,y,w,h);}}
+   if(e.gray&&!s.preservePhotoColor)c.filter='grayscale(1)';c.drawImage(photo,x+(w-dw)*(s.pan??50)/100,y+(h-dh)*(s.panY??50)/100,dw,dh);c.filter='none';
+   if(s.paletteId&&!s.preservePhotoColor){c.globalAlpha=.10;c.fillStyle=s.bg;c.fillRect(x,y,w,h);if(p.elements.some(t=>t.type==='text'&&inside(e,t.x+t.w/2,t.y+t.h/2))){c.globalAlpha=.22;c.fillStyle='#111713';c.fillRect(x,y,w,h);}}
   }else if(e.type==='text'){
    if(e.clip){c.beginPath();c.rect(e.clip[0]*W,e.clip[1]*H,e.clip[2]*W,e.clip[3]*H);c.clip();}
    if(s.paletteId){const beneath=p.elements.slice(0,elementIndex).filter(a=>['rect','polygon','photo'].includes(a.type)&&inside(a,e.x+e.w/2,e.y+e.h/2)).at(-1);if(beneath?.type==='photo')c.fillStyle=s.photoInk;else{const bg=color(beneath?.color||'bg'),ink=color(e.color||'fg');if(/^#[0-9a-f]{6}$/i.test(bg)&&/^#[0-9a-f]{6}$/i.test(ink)&&contrast(ink,bg)<4.5){

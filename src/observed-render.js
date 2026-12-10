@@ -58,7 +58,7 @@ export function renderObserved(c,s,img,W,H,preset){
   stroke([[.034,.952],[.062,.924],[.09,.952],[.062,.978],[.034,.952]],fg,.9);}return;
  }
  if(key==='pale-rays'){
-  k.image(0,0,1,1);if(on('image')){c.save();c.globalAlpha=.9;rawRect(0,0,1,1,bg);c.restore();}
+  k.image(0,0,1,1);if(on('image')&&!s.preservePhotoColor){c.save();c.globalAlpha=.9;rawRect(0,0,1,1,bg);c.restore();}
   grid([.04,.08,.241,.5,.622,.92,.96],[0,1]);
   for(const point of [[0,.273],[0,.425],[0,.536],[0,.75],[.36,1],[.83,1],[1,.991],[1,.671],[.60,0]])stroke([[.23,.5],point],fg,.2);
   signature('Brief Prologue.',.035,.025,.16);
@@ -69,7 +69,7 @@ export function renderObserved(c,s,img,W,H,preset){
   centered('WARM\nPAPER',.43,.728,.14,.037,24,{font:serif});smallNotes(.45,.775,.1,fg,'center');smallNotes(.443,.823,.118,fg,'center');smallNotes(.45,.926,.1,fg,'center');signature('Empty Space.',.86,.943,.12);return;
  }
  if(key==='photo-word'){
-  c.save();c.filter=`blur(${18*c.getTransform().a}px)`;k.image(-.02,-.02,1.04,1.04);c.restore();if(on('image')){c.save();c.globalAlpha=.70;rawRect(0,0,1,1,bg);c.restore();}
+  c.save();if(!s.preservePhotoColor)c.filter=`blur(${18*c.getTransform().a}px)`;k.image(-.02,-.02,1.04,1.04);c.restore();if(on('image')&&!s.preservePhotoColor){c.save();c.globalAlpha=.70;rawRect(0,0,1,1,bg);c.restore();}
   grid([0,.04,.082,.617],[.026,.051,.076,.095,.116,.485,.502,.904,.950]);
   smallNotes(.445,.036,.115,fg,'center');centered('An image imported\nthe grid makes room\ntype arrives after',.438,.126,.124,.03,9);
   title(.40,.157,.20,.067,.39,{font:sans,weight:'400',align:'center'});

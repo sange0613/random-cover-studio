@@ -32,7 +32,7 @@ const samplePhotoImages=new Map();
 let defaultSampleImage=null;
 let backgroundImage=null,backgroundName='',backgroundUploadVersion=0;
 function currentExportSize(){return exportDimensions(state.ratio,[image,backgroundImage,...(userUploaded?[]:samplePhotoImages.get(catalog[state.layout]?.id)||[])],undefined,state.exportQuality||'highest');}
-function render(canvas,s,img,width=900,automatic=true){renderCover(canvas,{...s,autoInk:automatic&&(s.autoInk??(userUploaded||Boolean(backgroundImage)))},img,width,backgroundImage,userUploaded?[]:samplePhotoImages.get(catalog[s.layout]?.id)||[]);}
+function render(canvas,s,img,width=900,automatic=true){renderCover(canvas,{...s,preservePhotoColor:userUploaded,autoInk:automatic&&(s.autoInk??(userUploaded||Boolean(backgroundImage)))},img,width,backgroundImage,userUploaded?[]:samplePhotoImages.get(catalog[s.layout]?.id)||[]);}
 let studioReady=false,userUploaded=false,copyEdited=false;const sampleImages=new Map();
 $('title').value=state.title;$('subtitle').value=state.subtitle;
 function toast(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),3200);}
@@ -232,7 +232,7 @@ async function generateCandidates(){
   if(version!==candidateVersion||!$('candidate-dialog').open)return;
   const b=document.createElement('button'),canvas=document.createElement('canvas'),name=document.createElement('span'),color=document.createElement('small');
   b.className='candidate-card';b.setAttribute('aria-label',`套用候选 ${i+1}`);
-  renderCover(canvas,{...draft.state,autoInk:draft.state.autoInk??(draft.userUploaded||Boolean(draft.backgroundImage))},draft.image,480,draft.backgroundImage,draft.userUploaded?[]:samplePhotoImages.get(catalog[draft.state.layout].id)||[]);
+  renderCover(canvas,{...draft.state,preservePhotoColor:draft.userUploaded,autoInk:draft.state.autoInk??(draft.userUploaded||Boolean(draft.backgroundImage))},draft.image,480,draft.backgroundImage,draft.userUploaded?[]:samplePhotoImages.get(catalog[draft.state.layout].id)||[]);
   name.textContent=catalog[draft.state.layout].name;color.textContent=paletteLibrary.find(p=>p.id===draft.state.paletteId)?.name||'当前配色';
   b.append(canvas,name,color);b.addEventListener('click',()=>{
    rememberBeforeRandom();state=structuredClone(draft.state);image=draft.image;imageName=draft.imageName;backgroundImage=draft.backgroundImage;backgroundName=draft.backgroundName;userUploaded=draft.userUploaded;copyEdited=true;mode=String(state.layout);

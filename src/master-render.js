@@ -14,7 +14,7 @@ export function renderMaster(c,s,img,W,H,p){
  const photo=(bottom)=>{if(!img||s.layers?.image===false)return;const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,scale=Math.max(W/iw,bottom/ih)*(s.zoom||1),dw=iw*scale,dh=ih*scale;c.save();c.beginPath();c.rect(0,0,W,bottom);c.clip();c.drawImage(img,(W-dw)*(Number(s.pan??50)/100),(bottom-dh)*(s.panY??50)/100,dw,dh);c.restore();};
  const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
  const key=p.composition.slice(7);photo(key==='forest'?H:H*.498);
- if(s.paletteId){c.save();c.globalAlpha=.16;c.fillStyle='#111713';c.fillRect(0,0,W,key==='forest'?H:H*.498);c.restore();}
+ if(s.paletteId&&!s.preservePhotoColor){c.save();c.globalAlpha=.16;c.fillStyle='#111713';c.fillRect(0,0,W,key==='forest'?H:H*.498);c.restore();}
  if(key==='forest'&&s.photoInk)s={...s,fg:s.photoInk};
  if(key==='tea'&&s.photoInk)s={...s,accent:s.photoInk};
  if(key==='tea'){
