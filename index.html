@@ -2,9 +2,10 @@
 <html lang="zh-CN">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>封面工作室</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/src/style.css?v=reference-overlay-2"></head>
 <body>
+<script>try{if(localStorage.getItem('cover-studio:theme')==='dark')document.documentElement.dataset.theme='dark';}catch{}</script>
 <header class="topbar">
  <div class="identity"><h1>封面工作室</h1><span>COVER STUDIO</span></div>
- <div class="top-actions"><div class="export-actions"><select id="export-quality" aria-label="导出尺寸" title="2K / 4K 按长边计算；原图按图片长边像素并保持封面比例；最高至少 8K"><option value="2k">2K · 长边 2048</option><option value="4k">4K · 长边 4096</option><option value="original">原图 · 原图长边</option><option value="highest" selected>最高 · 8K 及以上</option></select><button id="export" class="primary">导出 PNG</button></div></div>
+ <div class="top-actions"><button id="theme-toggle" type="button" aria-pressed="false">暗色模式</button><div class="export-actions"><select id="export-quality" aria-label="导出尺寸" title="2K / 4K 按长边计算；原图按图片长边像素并保持封面比例；最高至少 8K"><option value="2k">2K · 长边 2048</option><option value="4k">4K · 长边 4096</option><option value="original">原图 · 原图长边</option><option value="highest" selected>最高 · 8K 及以上</option></select><button id="export" class="primary">导出 PNG</button></div></div>
 </header>
 <nav class="workspace-nav" aria-label="工作区"><button data-jump="editor">文字</button><button data-jump="studio">画布</button><button data-jump="inspector">模板与随机</button></nav>
 <main class="workspace">

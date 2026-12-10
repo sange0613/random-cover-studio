@@ -13,6 +13,18 @@ import {render as renderCover} from './render.js';
 import {paletteLibrary,paletteGroups,paletteState} from './palettes.js';
 import {randomIndex,preserveCopy,sampleIndices} from './selection.js';
 const $=id=>document.getElementById(id);
+function syncTheme(){
+ const dark=document.documentElement.dataset.theme==='dark';
+ $('theme-toggle').setAttribute('aria-pressed',String(dark));
+ $('theme-toggle').textContent=dark?'浅色模式':'暗色模式';
+}
+$('theme-toggle').addEventListener('click',()=>{
+ const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+ document.documentElement.dataset.theme=theme;
+ try{localStorage.setItem('cover-studio:theme',theme);}catch{}
+ syncTheme();
+});
+syncTheme();
 const names=layoutNames;
 let state={...masterPresets[0].copy,layout:catalog.findIndex(p=>p.source==='master'),referenceKey:'right-photo',layers:{...defaultLayers},locks:{},experimental:true,ratio:masterPresets[0].ratio,title:masterPresets[0].copy.title,subtitle:masterPresets[0].copy.subtitle,kicker:masterPresets[0].copy.kicker,bg:'#f5f0e0',fg:'#080a07',accent:'#f5f2e9',fontSize:110,font:'auto',zoom:1,pan:50,variant:.5,serial:1};
 let image=null,imageName='示例图',mode=String(state.layout),history=[],active=-1,toastTimer,uploadVersion=0;
