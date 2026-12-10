@@ -55,6 +55,6 @@ export const folderA=[
  ],'满版灰度摄影，顶部中英横向标题，中下部巨型英文与右侧中文形成高低错落，页脚三栏细字。'),
  spec(12,'音乐会 · 表格与下方风景','1210:1713',['#e6e6de','#181a14','#737d5a'],{
  title:'Wave to earth, The\nMusical concert',subtitle:'design space\n08.11—15.11.30',eyebrow:'11TH AUGUST\n2030',kicker:'MUSIC BY\nAVERY DAVIS',brand:'HOSTED BY\nFRANCOIS MERCER',metaLeft:'10:00 PM\nSUNDAY',metaRight:'TICKETS\nWWW.REALLYGREATSITE.COM'},[
- P(0,.528,1,.472),T('title',.094,.058,.797,.094,.079,'bold'),T('subtitle',.094,.18,.68,.074,.052,'bold'),L(.092,.282,.81),L(.092,.34,.81),L(.092,.397,.81),R(.36,.283,.002,.113,'fg'),R(.629,.283,.002,.057,'fg'),T('eyebrow',.104,.298,.24,.033,.022,'bold'),T('kicker',.375,.298,.244,.033,.022,'bold'),T('brand',.645,.298,.249,.033,.022,'bold'),T('metaLeft',.104,.355,.24,.033,.022,'bold'),T('metaRight',.375,.355,.52,.033,.022,'bold')
+ P(0,.571,1,.429),T('title',.094,.058,.797,.094,.079,'bold'),T('subtitle',.094,.18,.68,.074,.052,'bold'),L(.092,.282,.81),L(.092,.34,.81),L(.092,.397,.81),R(.36,.283,.002,.113,'fg'),R(.629,.283,.002,.057,'fg'),T('eyebrow',.104,.298,.24,.033,.022,'bold'),T('kicker',.375,.298,.244,.033,.022,'bold'),T('brand',.645,.298,.249,.033,.022,'bold'),T('metaLeft',.104,.355,.24,.033,.022,'bold'),T('metaRight',.375,.355,.52,.033,.022,'bold')
  ],'左上粗体音乐会标题，下方五格信息表，中央大留白，底部近半幅风景摄影。')
 ];

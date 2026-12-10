@@ -110,7 +110,7 @@ function updateStyleNote(){
  for(const key of masterFields.filter(k=>!['title','subtitle','kicker'].includes(k))){$(key).hidden=!visibleFields.includes(key);document.querySelector('label[for="'+key+'"]').hidden=!visibleFields.includes(key);}
  $('subtitle').hidden=(isMaster&&p.composition==='master:fields')||(isFolder&&!p.fields.includes('subtitle'));
  $('kicker').hidden=isFolder&&!p.fields.includes('kicker');document.querySelector('label[for="kicker"]').hidden=$('kicker').hidden;document.querySelector('label[for="subtitle"]').parentElement.hidden=$('subtitle').hidden;
- document.querySelector('[data-ratio="original"]').hidden=!(isMaster||isFolder);
+ document.querySelector('[data-ratio="original"]').hidden=!p.ratio;
  $('image-name').textContent=userUploaded?imageName:'示例背景 · 可上传替换';
  $('style-note').textContent=isGenerative?'参考文字海报的共同规律：密集信息、共用网格、分段横线和底部留白。每次重新构图随机调整布局和字号；导出与版本保存保留当前方案。':isFolder?`${p.note}。文字位置按原图设置，字体使用本机近似；照片窗口可上传替换。`:isMaster?`${p.credit}。${p.fontNote}`:p.source==='observed'?`视频 ${p.time} 秒 · ${p.fontNote}`:'基础排版';
  $('reference').disabled=!p.referenceImage;$('reference').title=p.referenceImage?'查看原始参考':'这款暂无可对照的单张原图';$('reference-copy').disabled=!['observed','master','folder','recommendation','generative'].includes(p.source);
@@ -122,7 +122,7 @@ function selectionDraft(value,options={}){
 next.layout=index;next.combination=null;
  if(['master','folder','recommendation'].includes(p.source)){next=applyMaster(next,p,index);next.font=p.font||'auto';if(!keepCopy)Object.assign(next,p.copy);if(!userUploaded){next.zoom=1;next.pan=50;next.panY=50;}}
  if(p.source==='generative'){if(!next.freeTypography||options.resetPalette){next.freeTypography={heading:'bold',body:'sans'};next.freeDesign='custom';}if(!keepCopy)Object.assign(next,p.copy);next.freeParagraphs??=copyEdited?(next.body||''):p.copy.freeParagraphs;next.freeSeed=options.keepSeed?next.freeSeed:Math.floor(Math.random()*2147483647);next.freeFreedom??=65;next.ratio='3:4';next.font='auto';next.fontSize=110;if(!keepPalette)[next.bg,next.fg,next.accent]=p.colors;}
- if(p.source==='observed'){next.referenceKey=p.composition.slice(9);[next.bg,next.fg,next.accent]=p.colors;next.font='auto';next.fontSize=110;next.layers={...allLayers};if(!keepCopy)Object.assign(next,p.copy);}
+ if(p.source==='observed'){next.ratio=p.ratio;next.referenceKey=p.composition.slice(9);[next.bg,next.fg,next.accent]=p.colors;next.font='auto';next.fontSize=110;next.layers={...allLayers};if(!keepCopy)Object.assign(next,p.copy);}
  if(keepCopy)next=preserveCopy(previous,next,masterFields);
  if(keepPalette){for(const key of ['bg','fg','accent','photoInk','paletteId'])next[key]=previous[key];}else{delete next.paletteId;delete next.photoInk;}
  return next;
