@@ -22,7 +22,7 @@ export function renderMaster(c,s,img,W,H,p){
   if(s.layers?.text===false)return;
   title(s.title,W*.398,H*.07,W*.204,H*.182,W*.119,serif,'400',s.accent,'center');
   const bilingual=(y,width,size,color)=>{const rows=String(s.subtitle||'').split('\n');rows.forEach((row,i)=>block(row,(W-width)/2,y+i*size*.85,width,size*1.2,size,serif,'400',color,'center',false,i===1));};
-  bilingual(H*.291,W*.55,W*.046,s.accent);
+  bilingual(H*.290,W*.56,W*.047,s.accent);
   block(s.kicker,W*.27,H*.417,W*.46,H*.032,W*.030,serif,'400',s.accent,'center');
   title(s.brand,-W*.08,H*.498,W*1.16,H*.114,W*.205,sans,'400',s.fg,'left',true);
   block(String(s.vertical||'').replace(/\n/g,'').split('').join('\n'),W*.48,H*.705,W*.05,H*.100,W*.031,serif,'400',s.fg,'center');
@@ -37,13 +37,13 @@ export function renderMaster(c,s,img,W,H,p){
    block(s.kicker,W*.623,H*.240,W*.265,H*.040,W*.027,sans,'700',s.fg,'center');
    title(s.title,W*.12,H*.371,W*.76,H*.264,W*.115,sans,'700',s.fg,'center');
    block(s.subtitle,W*.22,H*.709,W*.56,H*.066,W*.036,sans,'700',s.fg,'center');
-   title(s.brand,W*.107,H*.859,W*.77,H*.075,W*.121,sans,'600',s.fg,'left',true);
+   title(s.brand,W*.118,H*.856,W*.746,H*.079,W*.121,sans,'600',s.fg,'left',true);
   }
   if(s.layers?.ornament!==false){c.save();c.strokeStyle=s.fg;c.lineWidth=W*.0025;c.beginPath();c.arc(W*.493,H*.252,W*.051,0,Math.PI*2);c.stroke();for(let i=0;i<4;i++){c.beginPath();c.moveTo(W*.462,H*(.237+i*.011));c.lineTo(W*(i===0?.485:.515),H*(.237+i*.011));c.stroke();}c.beginPath();c.arc(W*.505,H*.239,W*.011,0,Math.PI*2);c.stroke();c.restore();}
  }else{
   rect(0,H*.498,W,H*.502,s.bg);
   if(s.layers?.text===false)return;
-  title(s.title,W*.104,-H*.004,W*.792,H*.134,W*.112,sans,'300',s.accent,'center');
+  title(s.title,W*.104,-H*.005,W*.792,H*.132,W*.112,sans,'300',s.accent,'center');
   block(s.body,W*.010,H*.148,W*.235,H*.025,W*.015,sans,'400',s.accent);
   block(s.fineprint,W*.720,H*.148,W*.270,H*.025,W*.015,sans,'400',s.accent,'right');
   block(s.metaLeft,W*.008,H*.433,W*.41,H*.057,W*.047,sans,'400',s.accent);
