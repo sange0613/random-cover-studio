@@ -79,9 +79,14 @@
  </aside>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
+<dialog id="save-template-dialog" aria-labelledby="save-template-title">
+ <form id="save-template-form"><h2 id="save-template-title">保存封面模板</h2>
+ <label for="template-name">模板名称</label><input id="template-name" type="text" maxlength="60" required>
+ <div class="reference-actions"><button id="cancel-template-save" type="button">取消</button><button type="submit">保存模板</button></div></form>
+</dialog>
 <dialog id="candidate-dialog" aria-labelledby="candidate-title"><div class="gallery-top"><div><h2 id="candidate-title">挑选这一轮封面</h2><p id="candidate-caption">使用你的文字与背景，点击一张即可套用。</p></div><button id="close-candidates" aria-label="关闭候选封面">关闭</button></div><div id="candidate-grid"></div><div class="candidate-footer"><span>选中后自动保存到随机记录</span><button id="regenerate-six">再生成一组 ↗</button></div></dialog>
 <dialog id="style-gallery"><div class="gallery-top"><div><h2>样式总览</h2><p>选择模板，修改文字并上传背景即可生成封面。</p></div><button id="close-gallery" aria-label="关闭样式总览">关闭</button></div><div id="gallery-grid"></div></dialog>
 <dialog id="reference-dialog"><div class="gallery-top"><div><h2>参考原图与当前封面</h2><p id="reference-caption"></p></div><button id="close-reference" aria-label="关闭原图对照">关闭</button></div><div class="comparison"><div id="reference-frames"></div><div id="reference-rebuild" class="current-result"><span>模板默认排版</span><div id="reference-baseline"></div><label id="reference-opacity-control" for="reference-opacity">叠加原图 <output id="reference-opacity-value">0%</output></label><input id="reference-opacity" type="range" min="0" max="100" value="0" aria-label="原图叠加透明度"></div><div class="current-result"><span>当前封面</span><canvas id="comparison-canvas"></canvas></div></div></dialog>
 <dialog id="cover-dialog"><div class="cover-dialog-top"><h2 id="large-cover-title">封面大图</h2><button id="close-cover" aria-label="关闭封面大图">关闭</button></div><div class="cover-large-stage"><canvas id="large-cover"></canvas></div></dialog>
-<script type="module" src="/src/app.js?v=apply-saved-cover-1"></script>
+<script type="module" src="/src/app.js?v=save-template-dialog-2"></script>
 </body></html>

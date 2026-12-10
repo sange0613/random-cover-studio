@@ -435,17 +435,27 @@ function showSavedTemplates(){
   row.append(label,apply,remove);list.append(row);
  });
 }
-$('save-template').addEventListener('click',async()=>{
+$('save-template').addEventListener('click',()=>{
  if(!studioReady||!image)return;
+ $('template-name').value=(state.title.replace(/\s+/g,' ').trim()||catalog[state.layout].name).slice(0,60);
+ $('save-template-dialog').showModal();
+ $('template-name').select();
+});
+$('cancel-template-save').addEventListener('click',()=>$('save-template-dialog').close());
+$('save-template-form').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const name=$('template-name').value.trim();
+ if(!name||!image)return;
  const preset=catalog[state.layout];
- const name=window.prompt('模板名称',state.title.replace(/\s+/g,' ').trim()||preset.name)?.trim().slice(0,60);
- if(!name)return;
+ const submit=event.submitter;
+ submit.disabled=true;
+ try{
  const settings=structuredClone(state);
 
  const thumb=document.createElement('canvas');
  render(thumb,state,image,100);
  const thumbnail=thumb.toDataURL('image/webp',.74);
- const id=crypto.randomUUID();
+ const id=crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  try{
   await templateAssets(id,{
    photo:image.historySource||image.src,background:backgroundImage&&(backgroundImage.historySource||backgroundImage.src),
@@ -454,8 +464,11 @@ $('save-template').addEventListener('click',async()=>{
  }catch{toast('模板图片未能保存');return;}
  if(updateTemplates([{id,name,presetId:preset.id,state:settings,thumbnail},...savedTemplates])){
   $('saved-templates').parentElement.open=true;
+  $('save-template-dialog').close();
   toast('已保存到我的模板');
  }else templateAssets(id,null).catch(()=>{});
+ }catch{toast('模板保存失败，请重试');}
+ finally{submit.disabled=false;}
 });
 showSavedTemplates();
 
