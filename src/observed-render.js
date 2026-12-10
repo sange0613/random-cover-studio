@@ -1,3 +1,4 @@
+import {fillReadableText} from './auto-ink.js';
 import {createKit} from './composition-kit.js';
 import {resolveTypography} from './typography.js';
 const sans='"Helvetica Neue", "PingFang SC", sans-serif';
@@ -25,7 +26,7 @@ export function renderObserved(c,s,img,W,H,preset){
   const lines=String(t||' ').split('\n'),gap=.08,each=h/(lines.length+(lines.length-1)*gap);
   for(let n=0;n<lines.length;n++){
    c.save();c.font=`${italic?'italic ':''}${weight} 100px ${font}`;const metrics=c.measureText(lines[n]),asc=metrics.actualBoundingBoxAscent||80,desc=metrics.actualBoundingBoxDescent||0;
-   const factor=Math.min(1.22,Math.max(.35,Number(s.fontSize)/110));c.translate(x*W,y*H+n*each*(1+gap)*H);c.scale(w*W/Math.max(1,metrics.width),each*H*factor/Math.max(1,asc+desc));c.fillStyle=color;c.textBaseline='alphabetic';c.fillText(lines[n],0,asc);c.restore();
+   const factor=Math.min(1.22,Math.max(.35,Number(s.fontSize)/110));c.translate(x*W,y*H+n*each*(1+gap)*H);c.scale(w*W/Math.max(1,metrics.width),each*H*factor/Math.max(1,asc+desc));c.fillStyle=color;c.textBaseline='alphabetic';fillReadableText(c,lines[n],0,asc);c.restore();
   }
  }
  function smallNotes(x,y,w=.15,color=fg,align='left'){body('LAYOUT IS A METHOD\nNOT A RESULT\nCHANCE IS A WORKING TOOL\nORDER GROWS ACCIDENTAL\nTHE PAGE BECOMES ITSELF',x,y,w,.04,5.5,{color,align});}

@@ -1,3 +1,4 @@
+import {fillReadableText} from './auto-ink.js';
 import {generateComposition} from './generative.js';
 import {resolveTypography} from './typography.js';
 const families={bold:'"Helvetica Neue", "PingFang SC", sans-serif',sans:'"Helvetica Neue", "PingFang SC", sans-serif',light:'"Helvetica Neue", "PingFang SC", sans-serif',condensed:'"Arial Narrow", "PingFang SC", sans-serif',serif:'"Songti SC", "Times New Roman", serif'};
@@ -15,7 +16,7 @@ export function renderGenerative(c,s,img,W,H){
   if(e.background){c.fillStyle=s[e.background];c.fillRect(x,y,w,h);tw*=.9;th*=.9;}
   do{c.font=`${custom?.weight||weight} ${size}px ${family}`;rows=wrap(c,e.value,tw);step=size*1.09;if(rows.length*step<=th&&Math.max(...rows.map(t=>c.measureText(t).width))<=tw)break;size*=.95;}while(size>1.8);
   c.save();c.fillStyle=e.ink?s[e.ink]:isTitle?s.fg:(s.freeBodyInk||s.fg);c.textBaseline='alphabetic';c.translate(x+w/2,y+h/2);if(e.rotate)c.rotate(e.rotate*Math.PI/180);
-  rows.forEach((row,i)=>{const rw=c.measureText(row).width,tx=e.align==='right'?tw/2-rw:e.align==='center'?-rw/2:-tw/2;c.fillText(row,tx,-th/2+size*.84+i*step);});c.restore();
+  rows.forEach((row,i)=>{const rw=c.measureText(row).width,tx=e.align==='right'?tw/2-rw:e.align==='center'?-rw/2:-tw/2;fillReadableText(c,row,tx,-th/2+size*.84+i*step);});c.restore();
   if(design.rules&&e.kind!=='footer'&&e.kind!=='overlay'){c.save();c.strokeStyle=s.fg;c.globalAlpha=.5;c.lineWidth=W*.001;c.beginPath();c.moveTo(x,y+h+H*.006);c.lineTo(x+w,y+h+H*.006);c.stroke();c.restore();}
  }
 }

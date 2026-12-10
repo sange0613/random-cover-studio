@@ -1,3 +1,4 @@
+import {fillReadableText} from './auto-ink.js';
 import {resolveTypography} from './typography.js';
 const serif='"Songti SC", "Times New Roman", serif',sans='"Helvetica Neue", "PingFang SC", sans-serif',brush='"Kaiti SC", "STKaiti", "Songti SC", serif';
 export function renderMaster(c,s,img,W,H,p){
@@ -7,7 +8,7 @@ export function renderMaster(c,s,img,W,H,p){
   const set=()=>{c.font=`${italic?'italic ':''}${weight} ${size}px ${family}`;};set();
   while(size>3&&(Math.max(...rows.map(t=>{const m=c.measureText(t);return (m.actualBoundingBoxAscent||size*.8)+(m.actualBoundingBoxDescent||0)}))+(rows.length-1)*size*1.04>h||(!stretch&&Math.max(...rows.map(t=>c.measureText(t).width))>w))){size*=.96;set();}
   c.save();c.fillStyle=color;c.textBaseline='alphabetic';c.textAlign='left';
-  rows.forEach((row,i)=>{const m=c.measureText(row),rw=m.width,bx=align==='center'?x+(w-rw)/2:align==='right'?x+w-rw:x,by=y+i*size*1.04+(m.actualBoundingBoxAscent||size*.8);c.save();if(stretch&&rw){c.translate(x,by);c.scale(w/rw,1);c.fillText(row,0,0);}else c.fillText(row,bx,by);c.restore();});c.restore();
+  rows.forEach((row,i)=>{const m=c.measureText(row),rw=m.width,bx=align==='center'?x+(w-rw)/2:align==='right'?x+w-rw:x,by=y+i*size*1.04+(m.actualBoundingBoxAscent||size*.8);c.save();if(stretch&&rw){c.translate(x,by);c.scale(w/rw,1);fillReadableText(c,row,0,0);}else fillReadableText(c,row,bx,by);c.restore();});c.restore();
  };
  const title=(...args)=>block(...args.slice(0,6),mainType?.family||args[6],mainType?.weight||args[7],...args.slice(8));
  const photo=(bottom)=>{if(!img||s.layers?.image===false)return;const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,scale=Math.max(W/iw,bottom/ih)*(s.zoom||1),dw=iw*scale,dh=ih*scale;c.save();c.beginPath();c.rect(0,0,W,bottom);c.clip();c.drawImage(img,(W-dw)*(Number(s.pan??50)/100),(bottom-dh)/2,dw,dh);c.restore();};

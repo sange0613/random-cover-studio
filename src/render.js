@@ -1,3 +1,4 @@
+import {fillReadableText,enableAutoInk} from './auto-ink.js';
 import {renderGenerative} from './generative-render.js';
 import {renderFolder} from './folder-render.js';
 import {renderMaster} from './master-render.js';
@@ -24,7 +25,7 @@ function text(ctx,content,x,y,w,h,size,color,family=serif,weight='400',align='le
  let rows,step;
  do{ctx.font=`${weight} ${size}px ${family}`;rows=lines(ctx,content,w);step=size*1.13;if(rows.length*step<=h)break;size-=2;}while(size>10);
  ctx.fillStyle=color;ctx.textBaseline='top';ctx.textAlign=align;
- rows.forEach((row,i)=>ctx.fillText(row,align==='right'?x+w:align==='center'?x+w/2:x,y+i*step));
+ rows.forEach((row,i)=>fillReadableText(ctx,row,align==='right'?x+w:align==='center'?x+w/2:x,y+i*step));
  ctx.textAlign='left';return rows.length*step;
 }
 function photo(ctx,img,x,y,w,h,s){
@@ -36,7 +37,7 @@ function photo(ctx,img,x,y,w,h,s){
 }
 export function render(canvas,s,img,width=900,backgroundImage=null,photoSlots=[]){
  const d=dimensions(s.ratio,width);canvas.width=d.width;canvas.height=d.height;
- const c=canvas.getContext('2d');c.scale(width/900,width/900);
+ const c=canvas.getContext('2d');enableAutoInk(c,s.autoInk);c.scale(width/900,width/900);
  const W=900,H=d.height*900/width,m=54,fs=Number(s.fontSize)||110;
  const type=resolveTypography(s.font,s.layout);
  const heading=(t,x,y,w,h,size,color=s.fg,align='left')=>text(c,t,x,y,w,h,size,color,type.family,type.weight,align);

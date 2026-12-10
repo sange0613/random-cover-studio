@@ -20,7 +20,7 @@ let image=null,imageName='示例图',mode=String(state.layout),history=[],active
 const samplePhotoImages=new Map();
 let backgroundImage=null,backgroundName='',backgroundUploadVersion=0;
 function currentExportSize(){return exportDimensions(state.ratio,[image,backgroundImage,...(userUploaded?[]:samplePhotoImages.get(catalog[state.layout]?.id)||[])],undefined,state.exportQuality||'highest');}
-function render(canvas,s,img,width=900){renderCover(canvas,s,img,width,backgroundImage,userUploaded?[]:samplePhotoImages.get(catalog[s.layout]?.id)||[]);}
+function render(canvas,s,img,width=900,automatic=true){renderCover(canvas,{...s,autoInk:automatic&&(s.autoInk??(userUploaded||Boolean(backgroundImage)))},img,width,backgroundImage,userUploaded?[]:samplePhotoImages.get(catalog[s.layout]?.id)||[]);}
 let studioReady=false,userUploaded=false,copyEdited=false;const sampleImages=new Map();
 $('title').value=state.title;$('subtitle').value=state.subtitle;
 function toast(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),3200);}
@@ -47,6 +47,7 @@ function sync(){
  for(const key of [...masterFields,'bg','fg','accent'])$(key).value=state[key]??'';
  $('background-opacity').value=state.backgroundOpacity??100;$('background-opacity-value').value=(state.backgroundOpacity??100)+'%';$('background-name').textContent=backgroundName||'未添加背景图';$('remove-background').disabled=!backgroundImage;
  $('export-quality').value=state.exportQuality||'highest';
+ $('auto-ink').checked=state.autoInk??(userUploaded||Boolean(backgroundImage));
  $('font').value=state.font||'auto';$('font-size').value=state.fontSize;$('font-value').value=state.fontSize;
  $('zoom').value=Math.round(state.zoom*100);$('zoom-value').value=Math.round(state.zoom*100)+'%';$('pan').value=state.pan;$('pan-value').value=state.pan+'%';
  $('free-design').value=state.freeDesign??'custom';$('free-shuffle-design').checked=Boolean(state.freeShuffleDesign);$('free-route').value=state.freeRoute??'auto';$('free-overlay').checked=Boolean(state.freeOverlay);$('free-paragraphs').value=state.freeParagraphs??'';$('free-freedom').value=state.freeFreedom??65;$('free-freedom-value').value=state.freeFreedom??65;$('free-rules').checked=state.freeRules!==false;$('free-photo').checked=Boolean(state.freePhoto);updateActiveStyle();paint();updatePaletteName();
@@ -157,7 +158,7 @@ async function generateCandidates(){
   if(version!==candidateVersion||!$('candidate-dialog').open)return;
   const b=document.createElement('button'),canvas=document.createElement('canvas'),name=document.createElement('span'),color=document.createElement('small');
   b.className='candidate-card';b.setAttribute('aria-label',`套用候选 ${i+1}`);
-  renderCover(canvas,draft.state,draft.image,480,draft.backgroundImage,draft.userUploaded?[]:samplePhotoImages.get(catalog[draft.state.layout].id)||[]);
+  renderCover(canvas,{...draft.state,autoInk:draft.state.autoInk??(draft.userUploaded||Boolean(draft.backgroundImage))},draft.image,480,draft.backgroundImage,draft.userUploaded?[]:samplePhotoImages.get(catalog[draft.state.layout].id)||[]);
   name.textContent=catalog[draft.state.layout].name;color.textContent=paletteLibrary.find(p=>p.id===draft.state.paletteId)?.name||'当前配色';
   b.append(canvas,name,color);b.addEventListener('click',()=>{
    rememberBeforeRandom();state=structuredClone(draft.state);image=draft.image;imageName=draft.imageName;backgroundImage=draft.backgroundImage;backgroundName=draft.backgroundName;userUploaded=draft.userUploaded;copyEdited=true;mode=String(state.layout);
@@ -184,7 +185,7 @@ const templateDescriptions={tea:'上图下纸，巨型英文与两侧竖排。',
 function templateCanvas(p,width=150){
  const canvas=document.createElement('canvas');
  if(!image)return canvas;
- render(canvas,{...state,...(p.copy||{}),ratio:p.ratio||'3:4',layout:p.index,combination:null,layers:allLayers,font:'auto',fontSize:110,...(p.colors?{bg:p.colors[0],fg:p.colors[1],accent:p.colors[2]}:{})},sampleImages.get(p.id)||image,width);
+ render(canvas,{...state,...(p.copy||{}),ratio:p.ratio||'3:4',layout:p.index,combination:null,layers:allLayers,font:'auto',fontSize:110,...(p.colors?{bg:p.colors[0],fg:p.colors[1],accent:p.colors[2]}:{})},sampleImages.get(p.id)||image,width,false);
  return canvas;
 }
 function showStyles(){
@@ -205,7 +206,8 @@ let galleryVersion=0;
 $('overview').addEventListener('click',async()=>{if(!image)return;const version=++galleryVersion,root=$('gallery-grid');root.replaceChildren();$('style-gallery').showModal();await document.fonts.ready;for(const entry of filtered()){if(version!==galleryVersion||!$('style-gallery').open)break;const b=document.createElement('button');b.className='gallery-card';const canvas=document.createElement('canvas');render(canvas,{...state,...(entry.copy||{}),ratio:entry.ratio||state.ratio,layout:entry.index,combination:null,layers:allLayers,font:'auto',...(entry.colors?{bg:entry.colors[0],fg:entry.colors[1],accent:entry.colors[2]}:{})},['master','folder','recommendation'].includes(entry.source)&&!userUploaded?sampleImages.get(entry.id)||image:image,240);const name=document.createElement('span');name.textContent=entry.name;const note=document.createElement('small');note.textContent=['master','folder','recommendation'].includes(entry.source)?'你的参考 · 文字和背景可替换':entry.source==='observed'?`视频 ${entry.time} 秒 · 字体待确认`:'基础版式';b.append(canvas,name,note);b.addEventListener('click',()=>{selectMode(String(entry.index));$('style-gallery').close();});root.append(b);if(root.children.length%8===0)await new Promise(resolve=>requestAnimationFrame(resolve));}});
 $('close-gallery').addEventListener('click',()=>$('style-gallery').close());
 document.querySelectorAll('[data-ratio]').forEach(b=>b.addEventListener('click',()=>{state.ratio=b.dataset.ratio==='original'?catalog[state.layout].ratio:b.dataset.ratio;edited();}));
-for(const key of [...masterFields,'bg','fg','accent'])$(key).addEventListener('input',()=>{state[key]=$(key).value;if(masterFields.includes(key))copyEdited=true;else{delete state.paletteId;state.photoInk=state.accent;updatePaletteName();}edited();});
+$('auto-ink').addEventListener('change',()=>{state.autoInk=$('auto-ink').checked;edited();});
+for(const key of [...masterFields,'bg','fg','accent'])$(key).addEventListener('input',()=>{state[key]=$(key).value;if(masterFields.includes(key))copyEdited=true;else{if(key==='fg'){state.autoInk=false;$('auto-ink').checked=false;}delete state.paletteId;state.photoInk=state.accent;updatePaletteName();}edited();});
 for(const [id,key,factor,out] of [['font-size','fontSize',1,'font-value'],['zoom','zoom',.01,'zoom-value'],['pan','pan',1,'pan-value'],['background-opacity','backgroundOpacity',1,'background-opacity-value']])$(id).addEventListener('input',()=>{state[key]=Number($(id).value)*factor;$(out).value=$(id).value+(id==='font-size'?'':'%');edited();});
 async function loadImage(src){const img=new Image(),blob=src instanceof Blob,url=blob?URL.createObjectURL(src):src;try{img.src=url;await img.decode();if(blob)img.historySource=src;return img;}finally{if(blob)URL.revokeObjectURL(url);}}
 $('background-upload').addEventListener('change',async()=>{const file=$('background-upload').files[0];$('background-upload').value='';if(!file)return;if(!file.type.startsWith('image/'))return toast('请选择图片文件');const version=++backgroundUploadVersion,url=URL.createObjectURL(file);try{let img=await loadImage(url);img.historySource=file;if(version!==backgroundUploadVersion)return;backgroundImage=img;backgroundName=file.name;state.backgroundOpacity=state.backgroundOpacity??100;sync();edited();toast('自定义背景已添加');}catch{toast('背景图片无法读取，请换一张 JPG 或 PNG');}finally{URL.revokeObjectURL(url);}});
