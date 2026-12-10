@@ -58,6 +58,22 @@ export function renderFolder(c,s,img,W,H,p,photoSlots=[]){
    let size=e.size*W*(main?(s.fontSize||110)/110:1);const tracking=(e.tracking||0)*W;
    const measure=row=>c.measureText(row).width+Math.max(0,Array.from(row).length-1)*tracking;
    const set=()=>c.font=`${e.italic?'italic ':''}${weight} ${size}px ${family}`;set();
+   if(e.inkBox&&rows.length===1){
+    const row=rows[0],metrics=c.measureText(row);
+    const left=metrics.actualBoundingBoxLeft||0;
+    const inkWidth=left+(metrics.actualBoundingBoxRight||metrics.width);
+    const ascent=metrics.actualBoundingBoxAscent;
+    const descent=metrics.actualBoundingBoxDescent;
+    const inkHeight=ascent+descent;
+    if(inkWidth>0&&inkHeight>0){
+     const heightScale=(s.fontSize||110)/110;
+     c.textAlign='left';c.textBaseline='alphabetic';
+     c.translate(x,y);
+     c.scale(w/inkWidth,h/inkHeight*(main?heightScale:1));
+     fillReadableText(c,row,left,ascent);
+    }
+    c.restore();continue;
+   }
    while(size>3&&(rows.length*size*1.05>h||(!e.stretch&&Math.max(...rows.map(measure))>w))){size*=.96;set();}
    c.translate(x+w/2,y+h/2);if(e.rotate)c.rotate(e.rotate*Math.PI/180);c.textBaseline='alphabetic';
    rows.forEach((row,i)=>{const rw=measure(row),tx=e.align==='center'?-rw/2:e.align==='right'?w/2-rw:-w/2,ty=-h/2+(e.inkTop?c.measureText(row).actualBoundingBoxAscent:size*.82)+i*size*1.05;c.save();if(e.stretch&&rw){c.translate(-w/2,ty);c.scale(w/rw,1);fillReadableText(c,row,0,0);}else if(tracking){let dx=tx;for(const char of row){fillReadableText(c,char,dx,ty);dx+=c.measureText(char).width+tracking;}}else fillReadableText(c,row,tx,ty);c.restore();});

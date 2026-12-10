@@ -15,3 +15,38 @@ const specs=[
 {name:'世界が妙だ · 日式模块网格',family:'网格',ratio:'792:1120',colors:['#cececc','#101110','#408e60'],photoCount:0,copy:{title:'世界が妙だ',eyebrow:'→ 立石大河亞',subtitle:'横山 裕一',left:'10月28日\n2016〰',right:'01月22日\n2017〰',kicker:'广岛市 现代美术馆\n732-0815日本',metaLeft:'横山\n裕一',metaRight:'立石\n大河亞',brand:'の漫画\nと绘画'},note:'绿色左侧竖栏、黑色人名栏、米绿色色块、两组日期与底部不对称网格',elements:[R(0,0,.208,.72,'accent'),R(.208,0,.792,.091),R(.208,.091,.792,.098,'#e3e9ce'),R(.379,.189,.621,.354,'#ffffff'),R(.208,.543,.171,.101),R(.379,.543,.621,.176,'accent'),R(0,.72,.556,.225,'#e3e9ce'),R(.208,.644,.348,.076,'#e3e9ce'),R(.674,.719,.326,.105),R(.674,.824,.326,.121,'accent'),T('title',.014,.012,.176,.686,.175,'serif',{vertical:true,color:'#ffffff'}),T('eyebrow',.23,.013,.75,.071,.082,'serif',{stretch:true,color:'#ffffff'}),C(.236,.109,.087,.062),C(.339,.109,.087,.062,'fg',true),T('subtitle',.49,.109,.497,.076,.099,'serif'),T('left',.397,.206,.588,.095,.118,'sans',{lineIndex:0,stretch:true}),T('left',.397,.306,.4,.05,.065,'sans',{lineIndex:1}),T('right',.397,.385,.588,.095,.118,'sans',{lineIndex:0,stretch:true}),T('right',.397,.485,.4,.05,.065,'sans',{lineIndex:1}),T('kicker',.397,.567,.587,.127,.065,'sans',{color:'#ffffff',align:'center'}),T('metaLeft',.015,.763,.239,.15,.12,'serif'),T('metaRight',.282,.68,.258,.248,.117,'serif',{align:'right'}),T('brand',.694,.841,.292,.128,.08,'serif',{color:'#ffffff'})]}
 ];
 export const uploadedPresets=specs.map((p,i)=>({...p,id:`uploaded-${i+1}`,source:'recommendation',group:'本次上传',composition:`uploaded:${i+1}`,font:'auto',referenceImage:`/public/uploaded-reference/${String(i+1).padStart(2,'0')}.png`,photoAssets:Array.from({length:p.photoCount},(_,j)=>`/public/uploaded-reference/${String(i+1).padStart(2,'0')}-photo-${j}.png`),copy:{title:'',subtitle:'',kicker:'',brand:'',eyebrow:'',vertical:'',left:'',right:'',metaLeft:'',metaRight:'',body:'',fineprint:'',...p.copy},fields:[...new Set(p.elements.filter(e=>e.type==='text').map(e=>e.field))],credit:'用户上传参考 · 原字体使用本机近似'}));
+
+// Visible glyph bounds measured in the supplied poster screenshots (source pixels).
+// Each row remains a live text field, including duplicated rows used for clipping.
+const titleBounds={
+ 'uploaded-1':{title:[[2,0,450,88],[1,88,603,90]],kicker:[[0,718,448,85],[0,804,602,84]]},
+ 'uploaded-2':{title:[[1,0,489,78],[0,91,613,82]],brand:[[0,601,483,81],[0,695,280,79]],kicker:[[0,791,424,83],[0,887,580,82]]},
+ 'uploaded-3':{title:[[17,26,236,86]],kicker:[[18,233,215,43]]},
+ 'uploaded-4':{title:[[484,3,380,101],[0,109,866,101]]},
+ 'uploaded-5':{title:[[10,9,674,109],[7,126,677,108]]},
+ 'uploaded-6':{brand:[[15,789,296,54],[15,859,191,55],[15,928,206,55],[15,998,153,56],[15,1067,444,55]]},
+ 'uploaded-7':{title:[[53,43,654,44]],subtitle:[[55,97,650,24]],brand:[[56,804,434,63],[56,880,640,63],[56,956,644,64]]},
+ 'uploaded-9':{title:[[15,15,130,127],[14,160,134,131],[17,311,124,125],[15,456,131,126],[15,605,133,129],[20,754,119,34]]},
+ 'uploaded-8':{title:[[13,74,85,107],[13,220,511,108]],kicker:[[13,363,774,110]],brand:[[13,678,278,109],[10,803,685,111]],subtitle:[[14,952,758,111]]}
+};
+for(const preset of uploadedPresets){
+ const bounds=titleBounds[preset.id];
+ if(!bounds)continue;
+ const [width,height]=preset.ratio.split(':').map(Number);
+ let titleCount=0;
+ preset.elements=preset.elements.flatMap(element=>{
+  const rows=element.type==='text'&&bounds[element.field];
+  if(!rows)return [element];
+  let indices=rows.map((_,index)=>index);
+  if(element.lineIndex!==undefined)indices=[element.lineIndex];
+  if(preset.id==='uploaded-8'&&element.field==='title')indices=[titleCount++];
+  return indices.map(index=>{
+   const [x,y,w,h]=rows[index];
+   const single=rows.length===1||preset.id==='uploaded-8'&&element.field==='title';
+   return {...element,x:x/width,y:y/height,w:w/width,h:h/height,
+    lineIndex:single||element.vertical?undefined:index,
+    charIndex:element.vertical?index:element.charIndex,vertical:false,
+    inkBox:true,stretch:false};
+  });
+ });
+}
