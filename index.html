@@ -44,6 +44,10 @@
  </aside>
  <section class="studio" aria-label="封面工作台">
   <div class="canvas-toolbar"><h2>实时预览</h2><div class="preview-actions"><button id="open-images" type="button">图片设置</button><button id="crop-mode" class="text-button" aria-pressed="false">拖动裁切</button><button id="enlarge-preview" class="text-button">放大查看</button><div class="ratio-group" aria-label="画布比例"><button data-ratio="original">原作</button><button data-ratio="3:4">3:4</button><button data-ratio="1:1">1:1</button><button data-ratio="9:16">9:16</button><button data-ratio="16:9">16:9</button></div></div></div>
+  <div class="canvas-upload-row">
+   <label class="upload button" for="background-upload">上传背景图</label><input type="file" id="background-upload" accept="image/*" hidden>
+   <label class="upload button" for="upload">上传案例图</label><input type="file" id="upload" accept="image/*" hidden>
+  </div>
   <div class="stage"><canvas id="preview" role="button" tabindex="0" aria-label="放大当前封面"></canvas></div>
   <div class="stage-footer"><span id="layout-name"></span><span id="canvas-size"></span></div>
   <section class="history-area" aria-label="历史版本"><div class="history-heading"><button id="save-template">存为模板</button><button id="save-version">保存版本</button><span>随机记录 <small id="count">0</small></span><div class="history-nav"><button id="history-prev" disabled>← 上一张</button><button id="history-next" disabled>下一张 →</button></div></div><div id="history"><p class="history-empty">随机封面自动保存，可随时回到上一张。</p></div></section>
@@ -79,7 +83,7 @@
  </aside>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
-<dialog id="image-dialog" aria-labelledby="image-dialog-title"><div class="gallery-top"><h2 id="image-dialog-title">图片设置</h2><button id="close-images">返回画布</button></div><div class="image-control-row"><div class="image-actions"><label class="upload button" for="background-upload">上传背景图片</label><input type="file" id="background-upload" accept="image/*" hidden><button type="button" id="remove-background" disabled>移除背景</button></div><div class="image-actions"><label class="upload button" for="upload">上传案例图</label><input type="file" id="upload" accept="image/*" hidden><button type="button" id="remove-case-photo" disabled>移除案例图</button></div></div>  <div class="image-status" aria-label="已用图片">
+<dialog id="image-dialog" aria-labelledby="image-dialog-title"><div class="gallery-top"><h2 id="image-dialog-title">图片设置</h2><button id="close-images">返回画布</button></div><div class="image-control-row"><button type="button" id="remove-background" disabled>移除背景</button><button type="button" id="remove-case-photo" disabled>移除案例图</button></div><div class="image-status" aria-label="已用图片">
    <span id="photo-status">模板照片 · 示例图</span>
    <span id="background-status">整页背景 · 未上传</span>
   </div>

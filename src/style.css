@@ -169,3 +169,4 @@
 .composition-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:9px}
 .composition-shortcuts .generative-entry{margin:0;min-height:36px;align-items:center;padding:6px 7px}
 .composition-shortcuts #fold-compose{background:#eef2e9;color:#304431;border-color:#cbd6c6}
+.canvas-upload-row{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 7px}.canvas-upload-row .upload{min-width:0;padding:6px 11px;font-size:11px}
