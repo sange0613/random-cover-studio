@@ -22,7 +22,14 @@ export function renderFolder(c,s,img,W,H,p,photoSlots=[]){
   }
  }
  for(const [elementIndex,e] of p.elements.entries()){
-  const x=e.x*W,y=e.y*H,w=(e.w||0)*W,h=(e.h||0)*H;
+  let x=e.x*W,w=(e.w||0)*W;
+  const y=e.y*H,h=(e.h||0)*H;
+  if(e.type==='text'&&e.field==='title'&&!e.vertical&&!e.rotate&&!e.clip&&(s.titleWidth??100)!==100){
+   const anchor=e.align==='right'?1:e.align==='center'?.5:0;
+   const nextWidth=Math.min(W,w*s.titleWidth/100);
+   x=Math.max(0,Math.min(W-nextWidth,x+(w-nextWidth)*anchor));
+   w=nextWidth;
+  }
   c.save();c.globalAlpha=e.alpha??1;c.fillStyle=color(e.color||'fg');c.strokeStyle=c.fillStyle;
   if(e.type==='grain'){let seed=1977;for(let i=0;i<9000;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const gx=seed/4294967296*W;seed=(Math.imul(seed,1664525)+1013904223)>>>0;c.fillRect(gx,seed/4294967296*H,W*.0009,H*.0005);}}
   else if(e.type==='gradient'){const g=c.createLinearGradient(x,y,x,y+h);e.colors.forEach((v,i)=>g.addColorStop(i/(e.colors.length-1),color(v)));c.fillStyle=g;c.fillRect(x,y,w,h);}

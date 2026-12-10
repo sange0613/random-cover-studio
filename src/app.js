@@ -30,6 +30,9 @@ function updateEditorPreview(){
  for(const key of ['title','subtitle']){
   $(key+'-count').textContent=`${$(key).value.length} / ${$(key).maxLength}`;
  }
+ $('title-width-control').hidden=!['folder','recommendation'].includes(catalog[state.layout]?.source);
+ $('title-width').value=state.titleWidth??100;
+ $('title-width-value').value=(state.titleWidth??100)+'%';
  $('font-value').value=Math.round(state.fontSize/110*100)+'%';
  $('reset-title-size').disabled=state.fontSize===110;
  const specimen=$('font-specimen');
@@ -208,7 +211,7 @@ $('close-gallery').addEventListener('click',()=>$('style-gallery').close());
 document.querySelectorAll('[data-ratio]').forEach(b=>b.addEventListener('click',()=>{state.ratio=b.dataset.ratio==='original'?catalog[state.layout].ratio:b.dataset.ratio;edited();}));
 $('auto-ink').addEventListener('change',()=>{state.autoInk=$('auto-ink').checked;edited();});
 for(const key of [...masterFields,'bg','fg','accent'])$(key).addEventListener('input',()=>{state[key]=$(key).value;if(masterFields.includes(key))copyEdited=true;else{if(key==='fg'){state.autoInk=false;$('auto-ink').checked=false;}delete state.paletteId;state.photoInk=state.accent;updatePaletteName();}edited();});
-for(const [id,key,factor,out] of [['font-size','fontSize',1,'font-value'],['zoom','zoom',.01,'zoom-value'],['pan','pan',1,'pan-value'],['background-opacity','backgroundOpacity',1,'background-opacity-value']])$(id).addEventListener('input',()=>{state[key]=Number($(id).value)*factor;$(out).value=$(id).value+(id==='font-size'?'':'%');edited();});
+for(const [id,key,factor,out] of [['font-size','fontSize',1,'font-value'],['title-width','titleWidth',1,'title-width-value'],['zoom','zoom',.01,'zoom-value'],['pan','pan',1,'pan-value'],['background-opacity','backgroundOpacity',1,'background-opacity-value']])$(id).addEventListener('input',()=>{state[key]=Number($(id).value)*factor;$(out).value=$(id).value+(id==='font-size'?'':'%');edited();});
 async function loadImage(src){const img=new Image(),blob=src instanceof Blob,url=blob?URL.createObjectURL(src):src;try{img.src=url;await img.decode();if(blob)img.historySource=src;return img;}finally{if(blob)URL.revokeObjectURL(url);}}
 $('background-upload').addEventListener('change',async()=>{const file=$('background-upload').files[0];$('background-upload').value='';if(!file)return;if(!file.type.startsWith('image/'))return toast('请选择图片文件');const version=++backgroundUploadVersion,url=URL.createObjectURL(file);try{let img=await loadImage(url);img.historySource=file;if(version!==backgroundUploadVersion)return;backgroundImage=img;backgroundName=file.name;state.backgroundOpacity=state.backgroundOpacity??100;sync();edited();toast('自定义背景已添加');}catch{toast('背景图片无法读取，请换一张 JPG 或 PNG');}finally{URL.revokeObjectURL(url);}});
 $('remove-background').addEventListener('click',()=>{backgroundUploadVersion++;backgroundImage=null;backgroundName='';sync();edited();toast('背景图已移除');});
