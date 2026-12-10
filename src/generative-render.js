@@ -1,3 +1,4 @@
+import {fillPhotoMatte} from './photo-matte.js';
 import {fillReadableText} from './auto-ink.js';
 import {generateComposition} from './generative.js';
 import {resolveTypography} from './typography.js';
@@ -9,7 +10,7 @@ export function renderGenerative(c,s,img,W,H){
  for(const e of design.items){
   let x=e.x*W,y=e.y*H,w=e.w*W,h=e.h*H;
   if(e.kind==='circle'){c.save();c.strokeStyle=s.accent;c.lineWidth=W*.002;c.beginPath();c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);c.stroke();c.restore();continue;}
-  if(e.kind==='photo'){if(img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,scale=Math.max(w/iw,h/ih)*(s.zoom||1);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(img,x+(w-iw*scale)*(s.pan??50)/100,y+(h-ih*scale)*(s.panY??50)/100,iw*scale,ih*scale);c.restore();}continue;}
+  if(e.kind==='photo'){if(img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,scale=Math.max(w/iw,h/ih)*(s.zoom||1);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();fillPhotoMatte(c,s,x,y,w,h);c.drawImage(img,x+(w-iw*scale)*(s.pan??50)/100,y+(h-ih*scale)*(s.panY??50)/100,iw*scale,ih*scale);c.restore();}continue;}
   const isTitle=e.kind==='title',role=isTitle?(s.freeTypography?.heading||'bold'):(s.freeTypography?.body||'sans'),weight=isTitle?(role==='light'?'200':role==='serif'?'400':'700'):e.kind==='name'?'600':'400',family=custom?.family||families[role]||sans;
   let size=e.size*W*(isTitle?(s.fontSize||110)/110:1),rows,step,tw=w,th=h;
   if(e.rotate&&Math.abs(e.rotate)===90){tw=h;th=w;}else if(e.rotate){const a=Math.abs(e.rotate)*Math.PI/180,k=Math.min(w/(w*Math.cos(a)+h*Math.sin(a)),h/(w*Math.sin(a)+h*Math.cos(a)));tw=w*k;th=h*k;}

@@ -1,3 +1,4 @@
+import {fillPhotoMatte} from './photo-matte.js';
 import {fillReadableText} from './auto-ink.js';
 import {contrast} from './palettes.js';
 import {resolveTypography} from './typography.js';
@@ -42,6 +43,7 @@ export function renderFolder(c,s,img,W,H,p,photoSlots=[]){
    const photo=photoSlots[e.slot??0]||img;
    c.beginPath();if(e.circle)c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);else c.rect(x,y,w,h);c.clip();
    const iw=photo.naturalWidth||photo.width,ih=photo.naturalHeight||photo.height,scale=Math.max(w/iw,h/ih)*(s.zoom||1),dw=iw*scale,dh=ih*scale;
+   fillPhotoMatte(c,s,x,y,w,h);
    if(e.gray&&!s.preservePhotoColor)c.filter='grayscale(1)';c.drawImage(photo,x+(w-dw)*(s.pan??50)/100,y+(h-dh)*(s.panY??50)/100,dw,dh);c.filter='none';
    if(s.paletteId&&!s.preservePhotoColor){c.globalAlpha=.10;c.fillStyle=s.bg;c.fillRect(x,y,w,h);if(p.elements.some(t=>t.type==='text'&&inside(e,t.x+t.w/2,t.y+t.h/2))){c.globalAlpha=.22;c.fillStyle='#111713';c.fillRect(x,y,w,h);}}
   }else if(e.type==='text'){

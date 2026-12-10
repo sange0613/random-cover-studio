@@ -1,3 +1,4 @@
+import {fillPhotoMatte} from './photo-matte.js';
 import {fillReadableText,enableAutoInk} from './auto-ink.js';
 import {renderGenerative} from './generative-render.js';
 import {renderFolder} from './folder-render.js';
@@ -33,6 +34,7 @@ function photo(ctx,img,x,y,w,h,s){
  const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight)*zoom;
  const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+ fillPhotoMatte(ctx,s,x,y,w,h);
  ctx.drawImage(img,x+(w-dw)*(Number(s.pan)/100),y+(h-dh)*(s.panY??50)/100,dw,dh);ctx.restore();
 }
 export function render(canvas,s,img,width=900,backgroundImage=null,photoSlots=[]){

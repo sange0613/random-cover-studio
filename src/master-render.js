@@ -1,3 +1,4 @@
+import {fillPhotoMatte} from './photo-matte.js';
 import {fillReadableText} from './auto-ink.js';
 import {resolveTypography} from './typography.js';
 const serif='"Songti SC", "Times New Roman", serif',sans='"Helvetica Neue", "PingFang SC", sans-serif',brush='"Kaiti SC", "STKaiti", "Songti SC", serif';
@@ -11,7 +12,7 @@ export function renderMaster(c,s,img,W,H,p){
   rows.forEach((row,i)=>{const m=c.measureText(row),rw=m.width,bx=align==='center'?x+(w-rw)/2:align==='right'?x+w-rw:x,by=y+i*size*1.04+(m.actualBoundingBoxAscent||size*.8);c.save();if(stretch&&rw){c.translate(x,by);c.scale(w/rw,1);fillReadableText(c,row,0,0);}else fillReadableText(c,row,bx,by);c.restore();});c.restore();
  };
  const title=(...args)=>block(...args.slice(0,6),mainType?.family||args[6],mainType?.weight||args[7],...args.slice(8));
- const photo=(bottom)=>{if(!img||s.layers?.image===false)return;const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,scale=Math.max(W/iw,bottom/ih)*(s.zoom||1),dw=iw*scale,dh=ih*scale;c.save();c.beginPath();c.rect(0,0,W,bottom);c.clip();c.drawImage(img,(W-dw)*(Number(s.pan??50)/100),(bottom-dh)*(s.panY??50)/100,dw,dh);c.restore();};
+ const photo=(bottom)=>{if(!img||s.layers?.image===false)return;const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,scale=Math.max(W/iw,bottom/ih)*(s.zoom||1),dw=iw*scale,dh=ih*scale;c.save();c.beginPath();c.rect(0,0,W,bottom);c.clip();fillPhotoMatte(c,s,0,0,W,bottom);c.drawImage(img,(W-dw)*(Number(s.pan??50)/100),(bottom-dh)*(s.panY??50)/100,dw,dh);c.restore();};
  const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
  const key=p.composition.slice(7);photo(key==='forest'?H:H*.498);
  if(s.paletteId&&!s.preservePhotoColor){c.save();c.globalAlpha=.16;c.fillStyle='#111713';c.fillRect(0,0,W,key==='forest'?H:H*.498);c.restore();}
