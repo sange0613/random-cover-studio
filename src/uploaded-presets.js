@@ -50,3 +50,22 @@ for(const preset of uploadedPresets){
   });
  });
 }
+
+// Register the photo windows to the visible cut lines, independently of title bounds.
+const photoBounds={
+ 'uploaded-1':[[303,178,299,179],[303,357,299,180],[303,537,150,179],[453,537,149,179],[3,537,300,179]],
+ 'uploaded-2':[[1,190,649,584]],
+ 'uploaded-3':[[276,15,499,296],[17,404,173,206],[275,426,500,257],[383,753,294,350]],
+ 'uploaded-4':[[1,3,334,870],[352,890,514,205]],
+ 'uploaded-5':[[447,521,240,329]]
+};
+for(const preset of uploadedPresets){
+ const boxes=photoBounds[preset.id];
+ if(!boxes)continue;
+ const [width,height]=preset.ratio.split(':').map(Number);
+ for(const element of preset.elements){
+  if(element.type!=='photo')continue;
+  const [x,y,w,h]=boxes[element.slot];
+  Object.assign(element,{x:x/width,y:y/height,w:w/width,h:h/height});
+ }
+}
