@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>封面工作室</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/src/style.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>封面工作室</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/src/style.css?v=font-preview-2"></head>
 <body>
 <header class="topbar">
  <div class="identity"><h1>封面工作室</h1><span>COVER STUDIO</span></div>
@@ -17,10 +17,12 @@
   <section id="generative-controls" hidden><div class="generative-heading"><span>随机构图 · 测试版</span><button id="regenerate">重新构图 ↗</button></div><label for="free-design">字体与配色组合</label><select id="free-design"></select><label class="random-option"><input id="free-shuffle-design" type="checkbox"> 重新构图时也换字体配色</label><label for="free-route">构图路线</label><select id="free-route"></select><label for="free-paragraphs">分段内容</label><textarea id="free-paragraphs" maxlength="1800" rows="8" placeholder="每段之间空一行；段内回车保留换行。"></textarea><p class="field-hint">空一行分段，最多 8 个文字块。名称使用上方名称字段。</p><div class="range-label"><label for="free-freedom">变化幅度</label><output id="free-freedom-value">65</output></div><input type="range" id="free-freedom" min="0" max="100" value="65"><label class="random-option"><input id="free-rules" type="checkbox" checked> 分段细线</label><label class="random-option"><input id="free-photo" type="checkbox"> 加入照片窗口</label><label class="random-option"><input id="free-overlay" type="checkbox"> 允许双色文字叠印</label><p id="free-structure" class="field-hint"></p></section>
   <section class="type-tools" aria-label="标题样式">
    <label for="font">标题字体</label><select id="font"><option value="auto">跟随版式</option><option value="editorial">经典衬线 · Bodoni / 宋体</option><option value="light">纤细黑体 · Helvetica Light</option><option value="bold">粗黑体 · Helvetica / 苹方</option><option value="condensed">窄体 · Arial Narrow</option><option value="script">英文手写 · Snell Roundhand</option><option value="rounded">圆体 · 圆体 / Arial Rounded</option><option value="mono">等宽体 · Menlo</option><option value="song">宋体 · 编辑与展览</option><option value="kai">楷体 · 人文与手作</option><option value="geometric">几何黑体 · 建筑与品牌</option><option value="humanist">人文黑体 · 清晰阅读</option><optgroup label="字间字体库"><option value="zijian-smiley">得意黑</option><option value="zijian-huiwen-mincho">汇文明朝体</option><option value="zijian-qiji-combo">黄令东齐伋复刻</option><option value="zijian-kinghwa-oldsong">京華老宋体</option><option value="zijian-chill-fangsong">寒蝉活仿宋</option><option value="zijian-dream-serif">梦源宋体</option><option value="zijian-zhuque-fangsong">朱雀仿宋</option><option value="zijian-danya-mincho">澹雅明体</option><option value="zijian-genwan-mincho">源雲明朝</option><option value="zijian-jyunsai-kaai">芫茜雅楷</option><option value="zijian-nano-oldsong-a">纳米老宋-A</option><option value="zijian-siyin-song">思印宋</option></optgroup></select>
+   <div id="font-specimen" aria-hidden="true"></div>
+   <div id="font-load-status" role="status"></div>
    <div class="range-label"><label for="font-size">标题大小</label><output id="font-value">100%</output><button id="reset-title-size" type="button" class="text-button">恢复默认</button></div><input type="range" id="font-size" min="36" max="180" value="110">
    <label class="random-option"><input id="auto-ink" type="checkbox"> 根据背景自动选字色</label>
    <div id="title-width-control" hidden><div class="range-label"><label for="title-width">标题宽度</label><output id="title-width-value">100%</output></div><input type="range" id="title-width" min="70" max="140" value="100"></div>
-   <div id="font-specimen" aria-hidden="true"></div>
+
   </section>
   <details class="settings"><summary>落款与细节文字</summary>
    <label for="kicker">角标 / 落款</label><textarea id="kicker" maxlength="160" rows="2"></textarea>
@@ -80,5 +82,5 @@
 <dialog id="style-gallery"><div class="gallery-top"><div><h2>样式总览</h2><p>选择模板，修改文字并上传背景即可生成封面。</p></div><button id="close-gallery" aria-label="关闭样式总览">关闭</button></div><div id="gallery-grid"></div></dialog>
 <dialog id="reference-dialog"><div class="gallery-top"><div><h2>参考原图与当前封面</h2><p id="reference-caption"></p></div><button id="close-reference" aria-label="关闭原图对照">关闭</button></div><div class="comparison"><div id="reference-frames"></div><div class="current-result"><span>当前封面</span><canvas id="comparison-canvas"></canvas></div></div></dialog>
 <dialog id="cover-dialog"><div class="cover-dialog-top"><h2 id="large-cover-title">封面大图</h2><button id="close-cover" aria-label="关闭封面大图">关闭</button></div><div class="cover-large-stage"><canvas id="large-cover"></canvas></div></dialog>
-<script type="module" src="/src/app.js"></script>
+<script type="module" src="/src/app.js?v=font-preview-2"></script>
 </body></html>
