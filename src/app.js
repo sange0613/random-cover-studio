@@ -325,7 +325,7 @@ try{
   fallback.width=480;fallback.height=640;
   const context=fallback.getContext('2d');
   context.fillStyle='#d8d3c6';context.fillRect(0,0,480,640);
-  return fallback;
+  return loadImage(fallback.toDataURL('image/png'));
  });
  defaultSampleImage=image;$('style-group').value='全部样式';$('style-source').value='全部';selectMode(catalog.findIndex(p=>p.id==='aranya-1'));
  Object.assign(state,{
