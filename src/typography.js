@@ -1,4 +1,8 @@
 export const typography={
+ song:{family:'"Songti SC", "Noto Serif CJK SC", SimSun, serif',weight:'600'},
+ kai:{family:'"Kaiti SC", KaiTi, "Songti SC", serif',weight:'400'},
+ geometric:{family:'"Avenir Next", "Century Gothic", "PingFang SC", sans-serif',weight:'700'},
+ humanist:{family:'"Gill Sans", "Microsoft YaHei", "PingFang SC", sans-serif',weight:'500'},
  rounded:{family:'"Arial Rounded MT Bold", "Yuanti SC", "PingFang SC", sans-serif',weight:'500'},
  editorial:{family:'"Bodoni Moda", "Didot", "Songti SC", serif',weight:'400'},
  light:{family:'"Helvetica Neue", "PingFang SC", sans-serif',weight:'200'},

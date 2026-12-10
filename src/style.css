@@ -88,3 +88,7 @@
 #candidate-dialog{background:#faf9f5;margin:auto}
 .candidate-footer{position:sticky;bottom:-22px;background:#faf9f5;padding:8px 0}
 @media(min-width:1100px){.workspace{grid-template-columns:235px minmax(0,1fr) 274px}.studio{padding-inline:20px}}
+
+.image-status{display:grid;gap:5px;padding:9px 10px;margin-bottom:14px;background:#eeeee7;border:1px solid var(--line);font-size:11px;color:#51584f;overflow-wrap:anywhere}
+.type-tools{border-top:1px solid var(--line);padding:13px 0 11px}.type-tools select{margin-bottom:10px}
+#font-specimen{white-space:pre-line;overflow-wrap:anywhere;max-height:84px;overflow:auto;background:#fffefa;border:1px solid var(--line);padding:8px 10px;margin:8px 0 0;font-size:22px;line-height:1.2}
