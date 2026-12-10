@@ -182,3 +182,13 @@ html[data-theme="dark"]{color-scheme:dark;--text:#ebece6;--muted:#b2baad;--line:
 [data-theme="dark"] #font-load-status:not(:empty){color:#b8cbb8}
 @media(max-width:850px){#theme-toggle{grid-column:1/-1;justify-self:end}}
 .matte-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px}.matte-controls label{margin:0}.matte-controls button{padding:5px 8px;font-size:11px}
+.workspace > #image-dialog{width:auto;margin:0;padding-top:16px;min-width:0}
+.workspace > :is(#image-dialog,.inspector)[hidden]{display:none}
+#image-dialog .gallery-top{margin-bottom:12px;align-items:center}
+#image-dialog .gallery-top h2{font-size:15px}
+#image-dialog .gallery-top button{padding:5px 8px}
+[data-theme="dark"] #image-dialog{background:#292e29;color:var(--text)}
+@media(max-width:850px){
+ .workspace > #image-dialog{order:1;max-height:42dvh;overflow:auto}
+ .workspace:has(> #image-dialog:not([hidden])) .stage{height:clamp(160px,31dvh,330px)}
+}

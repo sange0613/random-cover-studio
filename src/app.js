@@ -409,13 +409,21 @@ $('sample-photo-matte').addEventListener('click',()=>{
  $('photo-matte-color').value=state.photoMatteColor;
  edited();toast('已取案例图边缘色');
 });
-$('open-images').addEventListener('click',()=>$('image-dialog').showModal());
-$('close-images').addEventListener('click',()=>$('image-dialog').close());
+function setImagePanel(open){
+ $('image-dialog').hidden=!open;
+ document.querySelector('.inspector').hidden=open;
+ $('open-images').setAttribute('aria-expanded',String(open));
+}
+$('open-images').addEventListener('click',()=>setImagePanel($('image-dialog').hidden));
+$('close-images').addEventListener('click',()=>{
+ setImagePanel(false);
+ $('open-images').focus();
+});
 $('start-image-crop').addEventListener('click',()=>{
- $('image-dialog').close();
  if($('crop-mode').getAttribute('aria-pressed')!=='true')$('crop-mode').click();
 });
 document.querySelectorAll('[data-jump]').forEach(button=>button.addEventListener('click',()=>{
+ if(button.dataset.jump==='inspector')setImagePanel(false);
  document.querySelector('.'+button.dataset.jump).scrollIntoView({block:'start'});
 }));
 
