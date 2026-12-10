@@ -8,7 +8,7 @@
 </header>
 <main class="workspace">
  <aside class="editor rail" aria-label="文字编辑面板">
-  <div class="panel-heading"><span class="panel-number">01</span><h2>文字编辑</h2></div>
+  <div class="panel-heading"><h2>文字编辑</h2></div>
   
   <section class="primary-fields">
    <label for="title">主标题</label><textarea id="title" maxlength="160" rows="3"></textarea>
@@ -39,19 +39,19 @@
   <section class="history-area" aria-label="历史版本"><div class="history-heading"><button id="save-version">保存版本</button><span>随机记录 <small id="count">0</small></span><div class="history-nav"><button id="history-prev" disabled>← 上一张</button><button id="history-next" disabled>下一张 →</button></div></div><div id="history"><p class="history-empty">随机封面自动保存，可随时回到上一张。</p></div></section>
  </section>
  <aside class="inspector rail" aria-label="样式选择面板">
-  <div class="panel-heading"><span class="panel-number">03</span><h2>样式选择</h2></div>
+  <div class="panel-heading"><h2>排版与配色</h2></div>
    <section class="generation-panel" aria-label="快速生成">
+   <label for="style-group">按构图选择</label><select id="style-group" aria-label="构图分类"></select>
    <button id="random-style" class="random-button"><span class="random-copy"><strong>随机换一款</strong><small id="random-scope">在当前分类中探索</small></span><span class="random-arrow">↗</span></button>
-   <button id="generate-six" class="batch-button">一次生成 6 张 <span>▦</span></button>
+   <div class="batch-options"><label for="batch-mode">候选变化</label><select id="batch-mode"><option value="layout">换排版</option><option value="color">只换配色</option></select></div>
+   <button id="generate-six" class="batch-button">生成 6 张候选</button>
    <div class="generation-secondary"><button id="recolor-current">保留排版 · 换配色</button><button id="random-all">探索全部</button></div>
    <label class="random-option"><input id="random-with-color" type="checkbox" checked> 换排版时也换配色</label>
   </section>
   <section class="style-section">
-
-   <label for="style-group">按构图选择</label><select id="style-group" aria-label="构图分类"></select>
    <details class="catalog-filter"><summary>更多筛选</summary><label for="style-source">模板来源</label><select id="style-source"></select><input id="style-search" type="search" placeholder="搜索模板名称" aria-label="搜索样式"></details>
    <div class="catalog-tools"><span id="style-count"></span><button id="overview" class="text-button">全部预览</button></div>
-   <p class="style-hint">点击小图，在中间查看排版</p><div id="layout-list" class="modes"></div>
+   <div id="layout-list" class="modes"></div>
    <button id="enter-generative" class="generative-entry">自动生成新构图 <span>＋</span></button><div id="generative-actions" hidden><button id="regenerate-main">重新构图 ↗</button><p>保留输入文案，生成另一种构图</p></div><div class="reference-actions"><button id="reference">原图对照</button><button id="reference-copy">载入参考文字</button></div>
   </section>
   <details class="settings"><summary>配色 <span id="palette-count"></span></summary><label for="palette-group">色系</label><select id="palette-group"></select><div class="palette-tools"><span id="palette-name">参考原配色</span><button id="random-palette" class="text-button">随机配色</button></div><div id="palettes" class="swatches"></div><div class="color-fields"><label>纸面底色 <input id="bg" type="color" value="#f5f0e0"></label><label>文字 <input id="fg" type="color" value="#080a07"></label><label>强调色 <input id="accent" type="color" value="#f5f2e9"></label></div></details>

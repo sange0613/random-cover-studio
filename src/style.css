@@ -71,3 +71,20 @@
 @media(max-width:850px){.inspector .generation-panel{position:static}.candidate-card canvas{height:200px}}
 @media(max-width:560px){#candidate-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#candidate-dialog{padding:16px}.candidate-card{padding:7px}.candidate-card canvas{height:190px}.candidate-card span{font-size:10px}.candidate-footer{align-items:flex-start}.candidate-footer span{max-width:125px;font-size:10px}}
 @media(min-width:851px){.candidate-card canvas{height:clamp(130px,22vh,260px)}}
+
+/* A quiet paper surface, with generation and editing kept close to the work. */
+:root{--stage:#e9e8e1;--line:#deddd4;--accent:#324237}
+.topbar{background:#faf9f5}.identity h1{letter-spacing:1.7px}
+.rail{background:#faf9f5}.panel-heading{margin-bottom:12px}
+.editor textarea,.inspector select{background:#fffefa;border-color:#dcdcd1}
+.inspector .generation-panel{position:static;background:transparent;box-shadow:none;padding-top:0;margin-bottom:4px}
+.generation-panel .random-button{min-height:61px;margin-bottom:8px;padding:11px 14px}
+.random-copy strong{font-size:17px}.generation-panel .random-arrow{font-size:24px}
+#style-group{margin-bottom:9px}.batch-options{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0 7px}
+.batch-options label{margin:0;white-space:nowrap;font-size:11px}.batch-options select{width:auto;flex:1;margin:0;padding:6px 9px;font-size:11px}
+.batch-button{justify-content:center;padding:10px;font-size:13px}
+.generation-secondary button{background:#fffefa}.style-section{padding-top:10px}
+.candidate-card{background:#f4f3eb}.candidate-card canvas{filter:drop-shadow(0 3px 5px #171b1720)}
+#candidate-dialog{background:#faf9f5;margin:auto}
+.candidate-footer{position:sticky;bottom:-22px;background:#faf9f5;padding:8px 0}
+@media(min-width:1100px){.workspace{grid-template-columns:235px minmax(0,1fr) 274px}.studio{padding-inline:20px}}

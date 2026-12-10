@@ -68,7 +68,7 @@ function selectionDraft(value,options={}){
  const previous={...state},keepCopy=copyEdited||options.preserveCopy,keepPalette=(Boolean(state.paletteId)||options.preservePalette)&&!options.resetPalette;
  let next=structuredClone(state);
 next.layout=index;next.combination=null;
- if(['master','folder','recommendation'].includes(p.source)){next=applyMaster(next,p,index);if(!keepCopy)Object.assign(next,p.copy);next.zoom=1;next.pan=50;}
+ if(['master','folder','recommendation'].includes(p.source)){next=applyMaster(next,p,index);if(!keepCopy)Object.assign(next,p.copy);if(!userUploaded){next.zoom=1;next.pan=50;}}
  if(p.source==='generative'){if(!next.freeTypography||options.resetPalette){next.freeTypography={heading:'bold',body:'sans'};next.freeDesign='custom';}if(!keepCopy)Object.assign(next,p.copy);next.freeParagraphs??=copyEdited?(next.body||''):p.copy.freeParagraphs;next.freeSeed=options.keepSeed?next.freeSeed:Math.floor(Math.random()*2147483647);next.freeFreedom??=65;next.ratio='3:4';next.font='auto';next.fontSize=110;if(!keepPalette)[next.bg,next.fg,next.accent]=p.colors;}
  if(p.source==='observed'){next.referenceKey=p.composition.slice(9);[next.bg,next.fg,next.accent]=p.colors;next.font='auto';next.fontSize=110;next.layers={...allLayers};if(!keepCopy)Object.assign(next,p.copy);}
  if(keepCopy)next=preserveCopy(previous,next,masterFields);
@@ -81,9 +81,13 @@ function selectMode(value,options={}){
  if(!userUploaded&&['master','folder','recommendation'].includes(catalog[state.layout].source))image=sampleImages.get(catalog[state.layout].id)||sampleImages.get(masterPresets[0].id)||image;
  sync();edited();updatePaletteName();
 }
-function randomPalette(){
+function eligiblePalettes(){
  const group=$('palette-group').value||'全部';
  const pool=paletteLibrary.filter(p=>(group==='全部'||p.group===group)&&p.id!==state.paletteId);
+ return pool;
+}
+function randomPalette(){
+ const pool=eligiblePalettes();
  return pool[Math.floor(Math.random()*pool.length)]||paletteLibrary[0];
 }
 function randomStyle(all=false){
@@ -99,19 +103,35 @@ $('random-style').addEventListener('click',()=>randomStyle());
 $('random-all').addEventListener('click',()=>randomStyle(true));
 $('recolor-current').addEventListener('click',()=>{if(!studioReady||!image)return;rememberBeforeRandom();choosePalette(randomPalette());remember('配色');toast('已换配色 · 排版、文字与背景保留');});
 let candidateVersion=0;
+let previousBatch=[];
+let previousColorBatch=[];
 async function generateCandidates(){
  if(!studioReady||!image)return;
- const indices=sampleIndices(filtered().map(p=>p.index),state.layout,6);
- if(!indices.length)return toast('没有匹配的样式，请调整筛选');
+ const colorOnly=$('batch-mode').value==='color';
+ const pool=filtered().map(p=>p.index);
+ const unseen=pool.filter(index=>!previousBatch.includes(index));
+ const preferred=sampleIndices(unseen,state.layout,6);
+ const indices=colorOnly?[]:[...preferred,...sampleIndices(pool.filter(i=>!preferred.includes(i)),state.layout,6-preferred.length)];
+ const palettes=eligiblePalettes();
+ const paletteIndices=palettes.map((_,i)=>i);
+ const freshColors=paletteIndices.filter(i=>!previousColorBatch.includes(palettes[i].id));
+ const fresh=sampleIndices(freshColors,-1,6);
+ const colors=[...fresh,...sampleIndices(paletteIndices.filter(i=>!fresh.includes(i)),-1,6-fresh.length)].map(i=>palettes[i]);
+ const targets=colorOnly?colors.map(()=>state.layout):indices;
+ if(!targets.length)return toast('没有匹配的样式，请调整筛选');
+ if(colorOnly)previousColorBatch=colors.map(p=>p.id);
+ else previousBatch=indices;
  const version=++candidateVersion,root=$('candidate-grid');root.replaceChildren();
- $('candidate-caption').textContent=`${$('style-group').value} · ${indices.length} 张候选 · 使用当前文字与图片，点击套用`;
+ const direction=colorOnly?'同一排版 · 不同配色':$('style-group').value;
+ $('candidate-caption').textContent=`${direction} · ${targets.length} 张候选`;
  if(!$('candidate-dialog').open)$('candidate-dialog').showModal();
- // Keep source photos and background stable for the whole round.
  const round={image,imageName,backgroundImage,backgroundName,userUploaded,copyEdited:true};
- const drafts=indices.map(index=>{
-  const s=selectionDraft(index,{preserveCopy:true,preservePalette:true});
-  if($('random-with-color').checked){Object.assign(s,paletteState(randomPalette()));s.freeBodyInk=undefined;if(catalog[index].source==='generative')s.freeDesign='custom';}
-  const img=!userUploaded&&['master','folder','recommendation'].includes(catalog[index].source)?sampleImages.get(catalog[index].id)||sampleImages.get(masterPresets[0].id)||image:image;
+ const drafts=targets.map((index,i)=>{
+  const s=colorOnly?structuredClone(state):selectionDraft(index,{preserveCopy:true,preservePalette:true});
+  if(!colorOnly&&userUploaded){s.zoom=state.zoom;s.pan=state.pan;}
+  const palette=(colorOnly||$('random-with-color').checked)?colors[i]:null;
+  if(palette){Object.assign(s,paletteState(palette));s.freeBodyInk=undefined;if(catalog[index].source==='generative')s.freeDesign='custom';}
+  const img=!colorOnly&&!userUploaded&&['master','folder','recommendation'].includes(catalog[index].source)?sampleImages.get(catalog[index].id)||sampleImages.get(masterPresets[0].id)||image:image;
   return {state:s,...round,image:img};
  });
  await document.fonts.ready;
@@ -120,7 +140,7 @@ async function generateCandidates(){
   const b=document.createElement('button'),canvas=document.createElement('canvas'),name=document.createElement('span'),color=document.createElement('small');
   b.className='candidate-card';b.setAttribute('aria-label',`套用候选 ${i+1}`);
   renderCover(canvas,draft.state,draft.image,480,draft.backgroundImage,draft.userUploaded?[]:samplePhotoImages.get(catalog[draft.state.layout].id)||[]);
-  name.textContent=`0${i+1} · ${catalog[draft.state.layout].name}`;color.textContent=paletteLibrary.find(p=>p.id===draft.state.paletteId)?.name||'当前配色';
+  name.textContent=catalog[draft.state.layout].name;color.textContent=paletteLibrary.find(p=>p.id===draft.state.paletteId)?.name||'当前配色';
   b.append(canvas,name,color);b.addEventListener('click',()=>{
    rememberBeforeRandom();state=structuredClone(draft.state);image=draft.image;imageName=draft.imageName;backgroundImage=draft.backgroundImage;backgroundName=draft.backgroundName;userUploaded=draft.userUploaded;copyEdited=true;mode=String(state.layout);
    sync();edited();showStyles();remember('候选');$('candidate-dialog').close();toast('已套用候选封面并保存');
@@ -128,6 +148,7 @@ async function generateCandidates(){
   await new Promise(resolve=>requestAnimationFrame(resolve));
  }
 }
+$('batch-mode').addEventListener('change',()=>{$('generate-six').disabled=!studioReady||(!filtered().length&&$('batch-mode').value!=='color');});
 $('generate-six').addEventListener('click',generateCandidates);
 $('regenerate-six').addEventListener('click',generateCandidates);
 $('close-candidates').addEventListener('click',()=>$('candidate-dialog').close());
@@ -154,7 +175,7 @@ function showStyles(){
   const b=document.createElement('button');b.dataset.mode=p.index;b.className='template-card';b.setAttribute('aria-label',p.name);b.title=p.name+' · '+(p.note||'点击查看大图');
   const copy=document.createElement('span'),name=document.createElement('strong'),note=document.createElement('small');copy.className='template-copy';name.textContent=p.name;note.textContent=p.source==='generative'?'段落、字号与位置自动生成':['folder','recommendation'].includes(p.source)?p.note:p.source==='master'?templateDescriptions[p.composition.slice(7)]:p.source==='observed'?`视频 ${p.time} 秒`:'基础排版';copy.append(name,note);b.append(templateCanvas(p),copy);root.append(b);
  }
- $('style-count').textContent=`${entries.length} 个样式`+($('style-source').value&&$('style-source').value!=='全部'?' · '+$('style-source').value:'');$('random-style').title=`从当前筛选的 ${entries.length} 个模板中随机，保留文字和背景`;$('random-scope').textContent=`${$('style-group').value} · ${entries.length} 款可选`;$('random-style').disabled=!studioReady||!entries.length;$('generate-six').disabled=!studioReady||!entries.length;$('random-all').disabled=!studioReady;$('recolor-current').disabled=!studioReady; updateActiveStyle();
+ $('style-count').textContent=`${entries.length} 个样式`+($('style-source').value&&$('style-source').value!=='全部'?' · '+$('style-source').value:'');$('random-style').title=`从当前筛选的 ${entries.length} 个模板中随机，保留文字和背景`;$('random-scope').textContent=`${$('style-group').value} · ${entries.length} 款可选`;$('random-style').disabled=!studioReady||!entries.length;$('generate-six').disabled=!studioReady||(!entries.length&&$('batch-mode').value!=='color');$('random-all').disabled=!studioReady;$('recolor-current').disabled=!studioReady; updateActiveStyle();
  if(!entries.length){const empty=document.createElement('p');empty.className='style-note';empty.textContent='没有匹配的样式';root.append(empty);}
 }
 for(const family of styleFamilies){const o=document.createElement('option');o.value=family;o.textContent=family+' · '+familyCount(family);$('style-group').append(o);}

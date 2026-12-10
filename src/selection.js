@@ -5,6 +5,7 @@ export function randomIndex(current,count,random=Math.random){
 export function preserveCopy(previous,next,fields){return {...next,...Object.fromEntries(fields.map(key=>[key,previous[key]??'']))};}
 
 export function sampleIndices(pool,current,count=1,random=Math.random){
+ if(count<=0)return [];
  const unique=[...new Set(pool)];
  const candidates=unique.length>1?unique.filter(index=>index!==current):unique;
  const result=[];
