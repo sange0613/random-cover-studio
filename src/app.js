@@ -26,7 +26,20 @@ $('title').value=state.title;$('subtitle').value=state.subtitle;
 function toast(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),3200);}
 function fitPreview(){const canvas=$('preview'),stage=canvas.parentElement,css=getComputedStyle(stage),w=stage.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight),h=stage.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom),ratio=canvas.width/canvas.height;if(w<=0||h<=0)return;const width=Math.min(w,h*ratio);canvas.style.width=Math.floor(width)+'px';canvas.style.height=Math.floor(width/ratio)+'px';}
 new ResizeObserver(fitPreview).observe($('preview').parentElement);
+let pendingTitleFont='';
+async function loadTitleFont(key){
+ if(!key?.startsWith('zijian-'))return;
+ const font=resolveTypography(key);
+ await document.fonts.load(font.weight+' 24px '+font.family);
+}
 function updateEditorPreview(){
+ if(state.font?.startsWith('zijian-')&&pendingTitleFont!==state.font){
+  const selected=state.font;
+  pendingTitleFont=selected;
+  loadTitleFont(selected).then(()=>{if(state.font===selected)paint();}).catch(()=>{
+   if(state.font===selected)toast('字间字体暂时无法加载，预览使用备用字体');
+  });
+ }
  for(const key of ['title','subtitle']){
   $(key+'-count').textContent=`${$(key).value.length} / ${$(key).maxLength}`;
  }
@@ -218,7 +231,7 @@ $('background-upload').addEventListener('change',async()=>{const file=$('backgro
 $('remove-background').addEventListener('click',()=>{backgroundUploadVersion++;backgroundImage=null;backgroundName='';sync();edited();toast('背景图已移除');});
 $('upload').addEventListener('change',async()=>{const file=$('upload').files[0];$('upload').value='';if(!file)return;if(!file.type.startsWith('image/'))return toast('请选择 JPG、PNG、WebP 等图片文件');const version=++uploadVersion;const url=URL.createObjectURL(file);try{let img=await loadImage(url);img.historySource=file;if(version!==uploadVersion)return;image=img;imageName=file.name;userUploaded=true;state.zoom=1;state.pan=50;state.panY=50;sync();edited();toast('案例图已替换，可调整裁切');}catch{toast('这张图片无法读取，请换一张 JPG 或 PNG');}finally{URL.revokeObjectURL(url);}});
 $('export-quality').addEventListener('change',()=>{state.exportQuality=$('export-quality').value;edited();});
-$('export').addEventListener('click',async()=>{if(!image)return;const button=$('export');button.disabled=true;try{await document.fonts.ready;const output=document.createElement('canvas');const size=currentExportSize();render(output,state,image,size.width);const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'));if(!blob)throw Error('export');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Cover-${output.width}x${output.height}-${String(state.serial).padStart(3,'0')}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast(`无损 PNG 已导出 · ${output.width} × ${output.height} px${size.limited?' · 已达浏览器尺寸上限':''}`);output.width=1;output.height=1;}catch{toast('当前浏览器无法完成此尺寸导出，请关闭其他页面后重试');}finally{button.disabled=false;}});
+$('export').addEventListener('click',async()=>{if(!image)return;const button=$('export');button.disabled=true;try{await loadTitleFont(state.font);await document.fonts.ready;const output=document.createElement('canvas');const size=currentExportSize();render(output,state,image,size.width);const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'));if(!blob)throw Error('export');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Cover-${output.width}x${output.height}-${String(state.serial).padStart(3,'0')}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast(`无损 PNG 已导出 · ${output.width} × ${output.height} px${size.limited?' · 已达浏览器尺寸上限':''}`);output.width=1;output.height=1;}catch{toast('当前浏览器无法完成此尺寸导出，请关闭其他页面后重试');}finally{button.disabled=false;}});
 try{await Promise.all([...masterPresets.map(async p=>{try{sampleImages.set(p.id,await loadImage(p.backgroundImage));}catch{}}),...uploadedPresets.map(async p=>{try{samplePhotoImages.set(p.id,await Promise.all(p.photoAssets.map(loadImage)));}catch{}})]);image=sampleImages.get(masterPresets[0].id)||await loadImage('/public/example.svg');$('style-group').value='全部样式';$('style-source').value='新参考 · 40款';selectMode(catalog.findIndex(p=>p.id==='aranya-1'));
  Object.assign(state,{
   title:'光落在日常',subtitle:'让自然光成为空间的一部分',brand:'空间设计案例',

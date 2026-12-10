@@ -113,3 +113,17 @@
 .history-heading #save-template{padding:5px 8px;font-size:10px}
 .case-picks{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}.case-picks button{padding:8px 4px;background:#fffefa;border-color:var(--line);font-size:12px}
 .case-picks [data-case-preset="case-bauhaus"]{grid-column:1/-1}
+
+/* Fonts served by the linked Zijian font library. */
+@font-face{font-family:Smiley Sans;src:url(https://sange0613.github.io/zijian-text-layout/fonts/smiley-sans.woff2) format("woff2");font-display:swap;font-style:normal;font-weight:400 900}
+@font-face{font-family:Huiwen Mincho;src:local("Huiwen-mincho"),local("汇文明朝体"),url(https://sange0613.github.io/zijian-text-layout/fonts/huiwen-mincho.woff2) format("woff2");font-display:swap;font-style:normal;font-weight:400}
+@font-face{font-family:Zijian Qiji;src:url(https://sange0613.github.io/zijian-text-layout/fonts/qiji-combo.woff2) format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Zijian KingHwa;src:url(https://sange0613.github.io/zijian-text-layout/fonts/kinghwa-oldsong.ttf) format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Zijian Chill Fangsong";src:url(https://sange0613.github.io/zijian-text-layout/fonts/chill-fangsong.woff2) format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Zijian Dream Serif";src:url(https://sange0613.github.io/zijian-text-layout/fonts/dream-serif.woff2) format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Zijian Zhuque;src:url(https://sange0613.github.io/zijian-text-layout/fonts/zhuque-fangsong.woff2) format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Zijian Danya;src:url(https://sange0613.github.io/zijian-text-layout/fonts/danya-mincho.ttf) format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Zijian GenWan;src:url(https://sange0613.github.io/zijian-text-layout/fonts/genwan-mincho.woff2) format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Zijian Jyunsai;src:url(https://sange0613.github.io/zijian-text-layout/fonts/jyunsai-kaai.woff2) format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Zijian Nano OldSong;src:url(https://sange0613.github.io/zijian-text-layout/fonts/nano-oldsong-a.woff2) format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Zijian Siyin;src:url(https://sange0613.github.io/zijian-text-layout/fonts/siyin-song.woff2) format("woff2");font-style:normal;font-weight:400;font-display:swap}

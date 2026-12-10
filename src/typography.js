@@ -1,4 +1,17 @@
 export const typography={
+ 'zijian-smiley':{family:'"Smiley Sans", "PingFang SC", "Songti SC", sans-serif',weight:'400'},
+ 'zijian-huiwen-mincho':{family:'"Huiwen Mincho", "PingFang SC", "Songti SC", sans-serif',weight:'400'},
+ 'zijian-qiji-combo':{family:'"Zijian Qiji", "PingFang SC", "Songti SC", sans-serif',weight:'400'},
+ 'zijian-kinghwa-oldsong':{family:'"Zijian KingHwa", "PingFang SC", "Songti SC", sans-serif',weight:'400'},
+ 'zijian-chill-fangsong':{family:'"Zijian Chill Fangsong", "PingFang SC", "Songti SC", sans-serif',weight:'400'},
+ 'zijian-dream-serif':{family:'"Zijian Dream Serif", "PingFang SC", "Songti SC", sans-serif',weight:'400'},
+ 'zijian-zhuque-fangsong':{family:'"Zijian Zhuque", "PingFang SC", "Songti SC", sans-serif',weight:'400'},
+ 'zijian-danya-mincho':{family:'"Zijian Danya", "PingFang SC", "Songti SC", sans-serif',weight:'400'},
+ 'zijian-genwan-mincho':{family:'"Zijian GenWan", "PingFang SC", "Songti SC", sans-serif',weight:'400'},
+ 'zijian-jyunsai-kaai':{family:'"Zijian Jyunsai", "PingFang SC", "Songti SC", sans-serif',weight:'400'},
+ 'zijian-nano-oldsong-a':{family:'"Zijian Nano OldSong", "PingFang SC", "Songti SC", sans-serif',weight:'400'},
+ 'zijian-siyin-song':{family:'"Zijian Siyin", "PingFang SC", "Songti SC", sans-serif',weight:'400'},
+
  song:{family:'"Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", SimSun, serif',weight:'600'},
  kai:{family:'"Kaiti SC", KaiTi, "Songti SC", serif',weight:'400'},
  geometric:{family:'"Avenir Next", "Century Gothic", "PingFang SC", sans-serif',weight:'700'},
