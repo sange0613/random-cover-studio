@@ -87,6 +87,9 @@ function updateEditorPreview(){
 }
 function paint(){updateEditorPreview();if(!image)return;updateStyleNote();render($('preview'),state,image);fitPreview();const d=currentExportSize();$('canvas-size').textContent=`无损 PNG · ${d.width} × ${d.height} px${d.limited?' · 浏览器尺寸上限':''}`;$('layout-name').textContent=state.combination?'组合 / 图、字、装饰独立抽取':['master','folder','recommendation','generative'].includes(catalog[state.layout].source)?names[state.layout]:catalog[state.layout].source==='observed'?`视频 ${catalog[state.layout].time} 秒 / ${names[state.layout]}`:`基础 / ${names[state.layout]}`;document.querySelectorAll('[data-ratio]').forEach(b=>b.classList.toggle('selected',b.dataset.ratio===state.ratio||(b.dataset.ratio==='original'&&state.ratio===catalog[state.layout].ratio)));document.querySelectorAll('[data-palette]').forEach(b=>b.classList.toggle('chosen',paletteLibrary[b.dataset.palette].id===state.paletteId));}
 function sync(){
+ $('photo-matte-color').value=state.photoMatteColor||'#ffffff';
+ $('sample-photo-matte').disabled=!userUploaded;
+
  $('fold-proportions').hidden=!state.freeFold;
  $('fold-x').value=state.foldSplitX??0;
  $('fold-y').value=state.foldSplitY??0;
@@ -382,6 +385,30 @@ $('free-route').addEventListener('change',()=>{state.freeRoute=$('free-route').v
 for(const p of [{id:'custom',name:'保留当前字体与配色'},...generativeStyles]){const o=document.createElement('option');o.value=p.id;o.textContent=p.name;$('free-design').append(o);}
 $('free-design').addEventListener('change',()=>{const p=generativeStyles.find(p=>p.id===$('free-design').value);if(p)state=applyGenerativeStyle(state,p);else{state.freeDesign='custom';state.freeBodyInk=undefined;}sync();edited();});$('free-shuffle-design').addEventListener('change',()=>{state.freeShuffleDesign=$('free-shuffle-design').checked;});
 
+$('photo-matte-color').addEventListener('input',event=>{
+ state.photoMatteColor=event.target.value;
+ edited();
+});
+$('sample-photo-matte').addEventListener('click',()=>{
+ if(!userUploaded||!image)return;
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=9;
+ const context=canvas.getContext('2d');
+ context.drawImage(image,0,0,9,9);
+ const {data}=context.getImageData(0,0,9,9);
+ // Use the median of opaque edge samples to avoid a single bright highlight.
+ const channels=[[],[],[]];
+ for(let y=0;y<9;y++)for(let x=0;x<9;x++){
+  if(x>0&&x<8&&y>0&&y<8)continue;
+  const offset=(y*9+x)*4;
+  if(data[offset+3]<240)continue;
+  channels.forEach((channel,index)=>channel.push(data[offset+index]));
+ }
+ if(!channels[0].length){toast('没有可用的照片边缘颜色');return;}
+ state.photoMatteColor='#'+channels.map(values=>values.sort((a,b)=>a-b)[Math.floor(values.length/2)].toString(16).padStart(2,'0')).join('');
+ $('photo-matte-color').value=state.photoMatteColor;
+ edited();toast('已取案例图边缘色');
+});
 $('open-images').addEventListener('click',()=>$('image-dialog').showModal());
 $('close-images').addEventListener('click',()=>$('image-dialog').close());
 $('start-image-crop').addEventListener('click',()=>{
