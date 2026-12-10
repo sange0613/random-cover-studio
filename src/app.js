@@ -25,7 +25,7 @@ let studioReady=false,userUploaded=false,copyEdited=false;const sampleImages=new
 $('title').value=state.title;$('subtitle').value=state.subtitle;
 function toast(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),3200);}
 function fitPreview(){const canvas=$('preview'),stage=canvas.parentElement,css=getComputedStyle(stage),w=stage.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight),h=stage.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom),ratio=canvas.width/canvas.height;if(w<=0||h<=0)return;const width=Math.min(w,h*ratio);canvas.style.width=Math.floor(width)+'px';canvas.style.height=Math.floor(width/ratio)+'px';}
-new ResizeObserver(fitPreview).observe($('preview').parentElement);
+if(typeof ResizeObserver==='function')new ResizeObserver(fitPreview).observe($('preview').parentElement);
 let previewFontKey='';
 let fontPreviewState='';
 const fontLoads=new Map();
@@ -269,7 +269,7 @@ function referenceCanvas(p,width=150){
  renderCover(canvas,draft,sample,width,null,samplePhotoImages.get(p.id)||[]);
  return canvas;
 }
-const thumbnailObserver=new IntersectionObserver(entries=>{
+const thumbnailObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
  for(const entry of entries){
   if(!entry.isIntersecting)continue;
   const card=entry.target;
@@ -281,13 +281,13 @@ const thumbnailObserver=new IntersectionObserver(entries=>{
    if(card.isConnected)card.querySelector('canvas')?.replaceWith(referenceCanvas(preset));
   });
  }
-},{root:$('layout-list'),rootMargin:'60px'});
+},{root:$('layout-list'),rootMargin:'60px'}):null;
 function showStyles(){
- thumbnailObserver.disconnect();
+ thumbnailObserver?.disconnect();
  const entries=filtered(),root=$('layout-list');root.replaceChildren();
  for(const p of entries){
   const b=document.createElement('button');b.dataset.mode=p.index;b.className='template-card';b.setAttribute('aria-label',p.name);b.title=p.name+' · '+(p.note||'点击查看大图');
-  const copy=document.createElement('span'),name=document.createElement('strong'),note=document.createElement('small');copy.className='template-copy';name.textContent=p.name;note.textContent=p.source==='generative'?'段落、字号与位置自动生成':['folder','recommendation'].includes(p.source)?p.note:p.source==='master'?templateDescriptions[p.composition.slice(7)]:p.source==='observed'?`视频 ${p.time} 秒`:'基础排版';copy.append(name,note);b.append(document.createElement('canvas'),copy);root.append(b);thumbnailObserver.observe(b);
+  const copy=document.createElement('span'),name=document.createElement('strong'),note=document.createElement('small');copy.className='template-copy';name.textContent=p.name;note.textContent=p.source==='generative'?'段落、字号与位置自动生成':['folder','recommendation'].includes(p.source)?p.note:p.source==='master'?templateDescriptions[p.composition.slice(7)]:p.source==='observed'?`视频 ${p.time} 秒`:'基础排版';copy.append(name,note);b.append(thumbnailObserver?document.createElement('canvas'):referenceCanvas(p),copy);root.append(b);thumbnailObserver?.observe(b);
  }
  $('style-count').textContent=`${entries.length} 个样式`+($('style-source').value&&$('style-source').value!=='全部'?' · '+$('style-source').value:'');$('random-style').title=`从当前筛选的 ${entries.length} 个模板中随机，保留文字和背景`;$('random-scope').textContent=`${$('style-group').value} · ${entries.length} 款可选`;$('random-style').disabled=!studioReady||!entries.length;$('generate-six').disabled=!studioReady||(!entries.length&&$('batch-mode').value!=='color');$('random-all').disabled=!studioReady;$('recolor-current').disabled=!studioReady; updateActiveStyle();
  if(!entries.length){const empty=document.createElement('p');empty.className='style-note';empty.textContent='没有匹配的样式';root.append(empty);}
@@ -319,7 +319,15 @@ $('remove-case-photo').addEventListener('click',()=>{
 $('upload').addEventListener('change',async()=>{const file=$('upload').files[0];$('upload').value='';if(!file)return;if(!file.type.startsWith('image/'))return toast('请选择 JPG、PNG、WebP 等图片文件');const version=++uploadVersion;const url=URL.createObjectURL(file);try{let img=await loadImage(url);img.historySource=file;if(version!==uploadVersion)return;image=img;imageName=file.name;userUploaded=true;state.zoom=1;state.pan=50;state.panY=50;sync();edited();toast('案例图已替换，可调整裁切');}catch{toast('这张图片无法读取，请换一张 JPG 或 PNG');}finally{URL.revokeObjectURL(url);}});
 $('export-quality').addEventListener('change',()=>{state.exportQuality=$('export-quality').value;edited();});
 $('export').addEventListener('click',async()=>{if(!image)return;const button=$('export');button.disabled=true;try{try{await loadTitleFont(state.font);}catch{return toast('所选字体未加载，暂时无法按该字体导出');}if(!userUploaded){await loadPresetSample(catalog[state.layout]);if(!userUploaded)image=sampleImages.get(catalog[state.layout].id)||image;}await document.fonts.ready;const output=document.createElement('canvas');const size=currentExportSize();render(output,state,image,size.width);const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'));if(!blob)throw Error('export');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Cover-${output.width}x${output.height}-${String(state.serial).padStart(3,'0')}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast(`无损 PNG 已导出 · ${output.width} × ${output.height} px${size.limited?' · 已达浏览器尺寸上限':''}`);output.width=1;output.height=1;}catch{toast('当前浏览器无法完成此尺寸导出，请关闭其他页面后重试');}finally{button.disabled=false;}});
-try{image=await loadImage('/public/example.svg');defaultSampleImage=image;$('style-group').value='全部样式';$('style-source').value='全部';selectMode(catalog.findIndex(p=>p.id==='aranya-1'));
+try{
+ image=await loadImage('/public/example.svg').catch(()=>{
+  const fallback=document.createElement('canvas');
+  fallback.width=480;fallback.height=640;
+  const context=fallback.getContext('2d');
+  context.fillStyle='#d8d3c6';context.fillRect(0,0,480,640);
+  return fallback;
+ });
+ defaultSampleImage=image;$('style-group').value='全部样式';$('style-source').value='全部';selectMode(catalog.findIndex(p=>p.id==='aranya-1'));
  Object.assign(state,{
   title:'光落在日常',subtitle:'让自然光成为空间的一部分',brand:'空间设计案例',
   eyebrow:'SELECTED WORKS',kicker:'光线与材质',right:'01',
