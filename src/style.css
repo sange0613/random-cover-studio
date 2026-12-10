@@ -160,3 +160,12 @@
  .canvas-toolbar{height:auto;min-height:62px;flex-wrap:wrap;padding-block:8px}
  .preview-actions{flex-wrap:wrap}
 }
+
+.generation-panel #random-style{min-height:78px;padding:13px 15px}
+.generation-panel #random-style strong{font-size:20px}
+.generation-panel #recolor-current{min-height:48px;padding:7px 12px}
+.generation-panel #recolor-current strong{font-size:14px}
+.generation-panel #recolor-current .random-arrow{font-size:17px}
+.composition-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:9px}
+.composition-shortcuts .generative-entry{margin:0;min-height:36px;align-items:center;padding:6px 7px}
+.composition-shortcuts #fold-compose{background:#eef2e9;color:#304431;border-color:#cbd6c6}
