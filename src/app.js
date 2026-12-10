@@ -75,6 +75,10 @@ function updateEditorPreview(){
 }
 function paint(){updateEditorPreview();if(!image)return;updateStyleNote();render($('preview'),state,image);fitPreview();const d=currentExportSize();$('canvas-size').textContent=`无损 PNG · ${d.width} × ${d.height} px${d.limited?' · 浏览器尺寸上限':''}`;$('layout-name').textContent=state.combination?'组合 / 图、字、装饰独立抽取':['master','folder','recommendation','generative'].includes(catalog[state.layout].source)?names[state.layout]:catalog[state.layout].source==='observed'?`视频 ${catalog[state.layout].time} 秒 / ${names[state.layout]}`:`基础 / ${names[state.layout]}`;document.querySelectorAll('[data-ratio]').forEach(b=>b.classList.toggle('selected',b.dataset.ratio===state.ratio||(b.dataset.ratio==='original'&&state.ratio===catalog[state.layout].ratio)));document.querySelectorAll('[data-palette]').forEach(b=>b.classList.toggle('chosen',paletteLibrary[b.dataset.palette].id===state.paletteId));}
 function sync(){
+ $('fold-proportions').hidden=!state.freeFold;
+ $('fold-x').value=state.foldSplitX??0;
+ $('fold-y').value=state.foldSplitY??0;
+
  for(const key of [...masterFields,'bg','fg','accent'])$(key).value=state[key]??'';
  $('background-opacity').value=state.backgroundOpacity??100;$('background-opacity-value').value=(state.backgroundOpacity??100)+'%';$('background-name').textContent=backgroundName||'未添加背景图';$('remove-background').disabled=!backgroundImage;$('remove-case-photo').disabled=!userUploaded;
  $('export-quality').value=state.exportQuality||'highest';
@@ -353,7 +357,7 @@ $('free-freedom').addEventListener('input',()=>{state.freeFreedom=Number($('free
 for(const [id,key] of [['free-rules','freeRules'],['free-photo','freePhoto']])$(id).addEventListener('change',()=>{state[key]=$(id).checked;edited();});
 
 for(const [value,label] of [['auto','随机 · 全部路线'],...structureNames.map((label,i)=>[String(i),label])]){const o=document.createElement('option');o.value=value;o.textContent=label;$('free-route').append(o);}
-$('free-route').addEventListener('change',()=>{state.freeRoute=$('free-route').value;state.freeFold=false;edited();});$('free-overlay').addEventListener('change',()=>{state.freeOverlay=$('free-overlay').checked;edited();});
+$('free-route').addEventListener('change',()=>{state.freeRoute=$('free-route').value;state.freeFold=false;sync();edited();});$('free-overlay').addEventListener('change',()=>{state.freeOverlay=$('free-overlay').checked;edited();});
 
 for(const p of [{id:'custom',name:'保留当前字体与配色'},...generativeStyles]){const o=document.createElement('option');o.value=p.id;o.textContent=p.name;$('free-design').append(o);}
 $('free-design').addEventListener('change',()=>{const p=generativeStyles.find(p=>p.id===$('free-design').value);if(p)state=applyGenerativeStyle(state,p);else{state.freeDesign='custom';state.freeBodyInk=undefined;}sync();edited();});$('free-shuffle-design').addEventListener('change',()=>{state.freeShuffleDesign=$('free-shuffle-design').checked;});
@@ -445,3 +449,10 @@ preview.addEventListener('pointermove',event=>{
  edited();
 });
 preview.addEventListener('lostpointercapture',()=>{drag=null;});
+
+for(const [id,field] of [['fold-x','foldSplitX'],['fold-y','foldSplitY']]){
+ $(id).addEventListener('change',()=>{
+  state[field]=Number($(id).value);
+  edited();
+ });
+}

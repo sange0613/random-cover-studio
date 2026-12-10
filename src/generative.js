@@ -42,10 +42,13 @@ export function generateFoldComposition(s){
   const length=axis==='x'?'w':'h';
   const gap=depth===0&&profile.gap!==undefined?profile.gap:.026+random()*.014;
   const split=depth===0&&content[0][0]==='title'?1:Math.ceil(content.length/2);
-  const share=(depth===0&&split===1?(profile.share??.46):split/content.length)+(random()-.5)*.15*variation;
+  const randomShare=(depth===0&&split===1?(profile.share??.46):split/content.length)+(random()-.5)*.15*variation;
+  const setting=Number(axis==='x'?s.foldSplitX:s.foldSplitY);
+  const flip=axis==='x'?mirror:(profile.reverse??reverse)&&depth===0;
+  const ratio=Math.max(.30,Math.min(.70,setting/100));
+  const share=setting?(flip?1-ratio:ratio):randomShare;
   const firstSize=(box[length]-gap)*share;
   const secondSize=box[length]-gap-firstSize;
-  const flip=axis==='x'?mirror:(profile.reverse??reverse)&&depth===0;
   const first={...box,[length]:firstSize,[axis]:box[axis]+(flip?secondSize+gap:0)};
   const second={...box,[length]:secondSize,[axis]:box[axis]+(flip?0:firstSize+gap)};
   place(content.slice(0,split),first,depth+1);
