@@ -61,9 +61,10 @@
    <section class="generation-panel" aria-label="快速生成">
    <label for="style-group">按构图选择</label><select id="style-group" aria-label="构图分类"></select>
    <button id="random-style" class="random-button"><span class="random-copy"><strong>随机换一款</strong><small id="random-scope">在当前分类中探索</small></span><span class="random-arrow">↗</span></button>
+   <button id="recolor-current" class="random-button recolor-button"><span class="random-copy"><strong>随机配色</strong><small>保留当前排版</small></span><span class="random-arrow" aria-hidden="true">↗</span></button>
    <div class="batch-options"><label for="batch-mode">候选变化</label><select id="batch-mode"><option value="layout">换排版</option><option value="color">只换配色</option></select></div>
    <button id="generate-six" class="batch-button">生成 6 张候选</button>
-   <div class="generation-secondary"><button id="recolor-current">保留排版 · 换配色</button><button id="random-all">探索全部</button></div>
+   <div class="generation-secondary"><button id="random-all">探索全部</button></div>
    <label class="random-option"><input id="random-with-color" type="checkbox" checked> 换排版时也换配色</label>
   </section>
   <section class="style-section">
