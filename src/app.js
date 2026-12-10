@@ -52,6 +52,7 @@ function sync(){
  $('export-quality').value=state.exportQuality||'highest';
  $('auto-ink').checked=state.autoInk??(userUploaded||Boolean(backgroundImage));
  $('font').value=state.font||'auto';$('font-size').value=state.fontSize;$('font-value').value=state.fontSize;
+ $('pan-y').value=state.panY??50;$('pan-y-value').value=(state.panY??50)+'%';
  $('zoom').value=Math.round(state.zoom*100);$('zoom-value').value=Math.round(state.zoom*100)+'%';$('pan').value=state.pan;$('pan-value').value=state.pan+'%';
  $('free-design').value=state.freeDesign??'custom';$('free-shuffle-design').checked=Boolean(state.freeShuffleDesign);$('free-route').value=state.freeRoute??'auto';$('free-overlay').checked=Boolean(state.freeOverlay);$('free-paragraphs').value=state.freeParagraphs??'';$('free-freedom').value=state.freeFreedom??65;$('free-freedom-value').value=state.freeFreedom??65;$('free-rules').checked=state.freeRules!==false;$('free-photo').checked=Boolean(state.freePhoto);updateActiveStyle();paint();updatePaletteName();
 }
@@ -90,7 +91,7 @@ function selectionDraft(value,options={}){
  const previous={...state},keepCopy=copyEdited||options.preserveCopy,keepPalette=(Boolean(state.paletteId)||options.preservePalette)&&!options.resetPalette;
  let next=structuredClone(state);
 next.layout=index;next.combination=null;
- if(['master','folder','recommendation'].includes(p.source)){next=applyMaster(next,p,index);if(!keepCopy)Object.assign(next,p.copy);if(!userUploaded){next.zoom=1;next.pan=50;}}
+ if(['master','folder','recommendation'].includes(p.source)){next=applyMaster(next,p,index);if(!keepCopy)Object.assign(next,p.copy);if(!userUploaded){next.zoom=1;next.pan=50;next.panY=50;}}
  if(p.source==='generative'){if(!next.freeTypography||options.resetPalette){next.freeTypography={heading:'bold',body:'sans'};next.freeDesign='custom';}if(!keepCopy)Object.assign(next,p.copy);next.freeParagraphs??=copyEdited?(next.body||''):p.copy.freeParagraphs;next.freeSeed=options.keepSeed?next.freeSeed:Math.floor(Math.random()*2147483647);next.freeFreedom??=65;next.ratio='3:4';next.font='auto';next.fontSize=110;if(!keepPalette)[next.bg,next.fg,next.accent]=p.colors;}
  if(p.source==='observed'){next.referenceKey=p.composition.slice(9);[next.bg,next.fg,next.accent]=p.colors;next.font='auto';next.fontSize=110;next.layers={...allLayers};if(!keepCopy)Object.assign(next,p.copy);}
  if(keepCopy)next=preserveCopy(previous,next,masterFields);
@@ -211,11 +212,11 @@ $('close-gallery').addEventListener('click',()=>$('style-gallery').close());
 document.querySelectorAll('[data-ratio]').forEach(b=>b.addEventListener('click',()=>{state.ratio=b.dataset.ratio==='original'?catalog[state.layout].ratio:b.dataset.ratio;edited();}));
 $('auto-ink').addEventListener('change',()=>{state.autoInk=$('auto-ink').checked;edited();});
 for(const key of [...masterFields,'bg','fg','accent'])$(key).addEventListener('input',()=>{state[key]=$(key).value;if(masterFields.includes(key))copyEdited=true;else{if(key==='fg'){state.autoInk=false;$('auto-ink').checked=false;}delete state.paletteId;state.photoInk=state.accent;updatePaletteName();}edited();});
-for(const [id,key,factor,out] of [['font-size','fontSize',1,'font-value'],['title-width','titleWidth',1,'title-width-value'],['zoom','zoom',.01,'zoom-value'],['pan','pan',1,'pan-value'],['background-opacity','backgroundOpacity',1,'background-opacity-value']])$(id).addEventListener('input',()=>{state[key]=Number($(id).value)*factor;$(out).value=$(id).value+(id==='font-size'?'':'%');edited();});
+for(const [id,key,factor,out] of [['font-size','fontSize',1,'font-value'],['title-width','titleWidth',1,'title-width-value'],['zoom','zoom',.01,'zoom-value'],['pan','pan',1,'pan-value'],['pan-y','panY',1,'pan-y-value'],['background-opacity','backgroundOpacity',1,'background-opacity-value']])$(id).addEventListener('input',()=>{state[key]=Number($(id).value)*factor;$(out).value=$(id).value+(id==='font-size'?'':'%');edited();});
 async function loadImage(src){const img=new Image(),blob=src instanceof Blob,url=blob?URL.createObjectURL(src):src;try{img.src=url;await img.decode();if(blob)img.historySource=src;return img;}finally{if(blob)URL.revokeObjectURL(url);}}
 $('background-upload').addEventListener('change',async()=>{const file=$('background-upload').files[0];$('background-upload').value='';if(!file)return;if(!file.type.startsWith('image/'))return toast('请选择图片文件');const version=++backgroundUploadVersion,url=URL.createObjectURL(file);try{let img=await loadImage(url);img.historySource=file;if(version!==backgroundUploadVersion)return;backgroundImage=img;backgroundName=file.name;state.backgroundOpacity=state.backgroundOpacity??100;sync();edited();toast('自定义背景已添加');}catch{toast('背景图片无法读取，请换一张 JPG 或 PNG');}finally{URL.revokeObjectURL(url);}});
 $('remove-background').addEventListener('click',()=>{backgroundUploadVersion++;backgroundImage=null;backgroundName='';sync();edited();toast('背景图已移除');});
-$('upload').addEventListener('change',async()=>{const file=$('upload').files[0];$('upload').value='';if(!file)return;if(!file.type.startsWith('image/'))return toast('请选择 JPG、PNG、WebP 等图片文件');const version=++uploadVersion;const url=URL.createObjectURL(file);try{let img=await loadImage(url);img.historySource=file;if(version!==uploadVersion)return;image=img;imageName=file.name;userUploaded=true;state.zoom=1;state.pan=50;sync();edited();toast('案例图已替换，可调整裁切');}catch{toast('这张图片无法读取，请换一张 JPG 或 PNG');}finally{URL.revokeObjectURL(url);}});
+$('upload').addEventListener('change',async()=>{const file=$('upload').files[0];$('upload').value='';if(!file)return;if(!file.type.startsWith('image/'))return toast('请选择 JPG、PNG、WebP 等图片文件');const version=++uploadVersion;const url=URL.createObjectURL(file);try{let img=await loadImage(url);img.historySource=file;if(version!==uploadVersion)return;image=img;imageName=file.name;userUploaded=true;state.zoom=1;state.pan=50;state.panY=50;sync();edited();toast('案例图已替换，可调整裁切');}catch{toast('这张图片无法读取，请换一张 JPG 或 PNG');}finally{URL.revokeObjectURL(url);}});
 $('export-quality').addEventListener('change',()=>{state.exportQuality=$('export-quality').value;edited();});
 $('export').addEventListener('click',async()=>{if(!image)return;const button=$('export');button.disabled=true;try{await document.fonts.ready;const output=document.createElement('canvas');const size=currentExportSize();render(output,state,image,size.width);const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'));if(!blob)throw Error('export');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Cover-${output.width}x${output.height}-${String(state.serial).padStart(3,'0')}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast(`无损 PNG 已导出 · ${output.width} × ${output.height} px${size.limited?' · 已达浏览器尺寸上限':''}`);output.width=1;output.height=1;}catch{toast('当前浏览器无法完成此尺寸导出，请关闭其他页面后重试');}finally{button.disabled=false;}});
 try{await Promise.all([...masterPresets.map(async p=>{try{sampleImages.set(p.id,await loadImage(p.backgroundImage));}catch{}}),...uploadedPresets.map(async p=>{try{samplePhotoImages.set(p.id,await Promise.all(p.photoAssets.map(loadImage)));}catch{}})]);image=sampleImages.get(masterPresets[0].id)||await loadImage('/public/example.svg');$('style-group').value='全部样式';$('style-source').value='新参考 · 40款';selectMode(catalog.findIndex(p=>p.id==='aranya-1'));
@@ -230,7 +231,7 @@ try{const saved=await unpackHistory(await readHistory(),loadImage);if(!history.l
 studioReady=true;showStyles();
 
 function enlargeCover(){if(!image)return;render($('large-cover'),state,image,1440);$('large-cover-title').textContent=catalog[state.layout].name;$('cover-dialog').showModal();}
-$('enlarge-preview').addEventListener('click',enlargeCover);$('preview').addEventListener('click',enlargeCover);$('preview').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enlargeCover();}});$('close-cover').addEventListener('click',()=>$('cover-dialog').close());
+$('enlarge-preview').addEventListener('click',enlargeCover);$('preview').addEventListener('click',()=>{if(!cropMode)enlargeCover();});$('preview').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enlargeCover();}});$('close-cover').addEventListener('click',()=>$('cover-dialog').close());
 
 $('enter-generative').addEventListener('click',()=>{selectMode(catalog.findIndex(p=>p.source==='generative'));$('style-group').value='自由构图';$('style-source').value='全部';$('style-search').value='';showStyles();});
 $('regenerate').addEventListener('click',()=>{rememberBeforeRandom();state.freeSeed=Math.floor(Math.random()*2147483647);if(state.freeShuffleDesign){state=applyGenerativeStyle(state,generativeStyles[Math.floor(Math.random()*generativeStyles.length)]);sync();}state.serial++;edited();remember();toast('已重新构图 · 文案与配色保留');});
@@ -245,3 +246,79 @@ for(const p of [{id:'custom',name:'保留当前字体与配色'},...generativeSt
 $('free-design').addEventListener('change',()=>{const p=generativeStyles.find(p=>p.id===$('free-design').value);if(p)state=applyGenerativeStyle(state,p);else{state.freeDesign='custom';state.freeBodyInk=undefined;}sync();edited();});$('free-shuffle-design').addEventListener('change',()=>{state.freeShuffleDesign=$('free-shuffle-design').checked;});
 
 $('regenerate-main').addEventListener('click',()=>$('regenerate').click());
+
+const templateStorageKey='cover-studio:personal-templates';
+let savedTemplates=[];
+try{
+ const stored=JSON.parse(localStorage.getItem(templateStorageKey)||'[]');
+ if(Array.isArray(stored))savedTemplates=stored.filter(entry=>catalog.some(p=>p.id===entry?.presetId)&&entry.state);
+}catch{}
+function updateTemplates(next){
+ try{localStorage.setItem(templateStorageKey,JSON.stringify(next));}
+ catch{toast('模板未保存，浏览器存储不可用');return false;}
+ savedTemplates=next;
+ showSavedTemplates();
+ return true;
+}
+function showSavedTemplates(){
+ const list=$('saved-templates');
+ list.replaceChildren();
+ if(!savedTemplates.length){list.textContent='还没有保存的模板';return;}
+ savedTemplates.forEach((entry,index)=>{
+  const row=document.createElement('div');
+  const apply=document.createElement('button');
+  apply.textContent=entry.name;
+  apply.addEventListener('click',()=>{
+   if(!studioReady)return;
+   const preset=catalog.find(p=>p.id===entry.presetId);
+   selectMode(preset.index,{preserveCopy:true});
+   Object.assign(state,entry.state,{layout:preset.index});
+   sync();edited();showStyles();toast('已套用模板，当前文字和图片已保留');
+  });
+  const remove=document.createElement('button');
+  remove.textContent='移除';
+  remove.setAttribute('aria-label','移除模板 '+entry.name);
+  remove.addEventListener('click',()=>updateTemplates(savedTemplates.filter((_,i)=>i!==index)));
+  row.append(apply,remove);list.append(row);
+ });
+}
+$('save-template').addEventListener('click',()=>{
+ if(!studioReady)return;
+ const preset=catalog[state.layout];
+ const name=window.prompt('模板名称',state.title.replace(/\s+/g,' ').trim()||preset.name)?.trim().slice(0,60);
+ if(!name)return;
+ const settings=structuredClone(state);
+ for(const field of [...masterFields,'freeParagraphs','layout','serial'])delete settings[field];
+ if(updateTemplates([{name,presetId:preset.id,state:settings},...savedTemplates])){
+  $('saved-templates').parentElement.open=true;
+  toast('已保存到我的模板');
+ }
+});
+showSavedTemplates();
+
+let cropMode=false;
+let drag=null;
+const preview=$('preview');
+$('crop-mode').addEventListener('click',()=>{
+ cropMode=!cropMode;
+ $('crop-mode').setAttribute('aria-pressed',String(cropMode));
+ $('crop-mode').textContent=cropMode?'完成裁切':'拖动裁切';
+ preview.classList.toggle('crop-mode',cropMode);
+ if(cropMode)toast('拖动预览里的照片调整位置');
+});
+const clampPosition=value=>Math.round(Math.max(0,Math.min(100,value)));
+preview.addEventListener('pointerdown',event=>{
+ if(!cropMode||!image||!event.isPrimary||event.button!==0)return;
+ const bounds=preview.getBoundingClientRect();
+ drag={id:event.pointerId,x:event.clientX,y:event.clientY,pan:state.pan??50,panY:state.panY??50,width:bounds.width,height:bounds.height};
+ preview.setPointerCapture(event.pointerId);
+});
+preview.addEventListener('pointermove',event=>{
+ if(drag?.id!==event.pointerId)return;
+ state.pan=clampPosition(drag.pan-(event.clientX-drag.x)/drag.width*180);
+ state.panY=clampPosition(drag.panY-(event.clientY-drag.y)/drag.height*180);
+ $('pan').value=state.pan;$('pan-value').value=state.pan+'%';
+ $('pan-y').value=state.panY;$('pan-y-value').value=state.panY+'%';
+ edited();
+});
+preview.addEventListener('lostpointercapture',()=>{drag=null;});
