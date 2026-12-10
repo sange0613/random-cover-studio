@@ -76,7 +76,7 @@ function updateEditorPreview(){
 function paint(){updateEditorPreview();if(!image)return;updateStyleNote();render($('preview'),state,image);fitPreview();const d=currentExportSize();$('canvas-size').textContent=`无损 PNG · ${d.width} × ${d.height} px${d.limited?' · 浏览器尺寸上限':''}`;$('layout-name').textContent=state.combination?'组合 / 图、字、装饰独立抽取':['master','folder','recommendation','generative'].includes(catalog[state.layout].source)?names[state.layout]:catalog[state.layout].source==='observed'?`视频 ${catalog[state.layout].time} 秒 / ${names[state.layout]}`:`基础 / ${names[state.layout]}`;document.querySelectorAll('[data-ratio]').forEach(b=>b.classList.toggle('selected',b.dataset.ratio===state.ratio||(b.dataset.ratio==='original'&&state.ratio===catalog[state.layout].ratio)));document.querySelectorAll('[data-palette]').forEach(b=>b.classList.toggle('chosen',paletteLibrary[b.dataset.palette].id===state.paletteId));}
 function sync(){
  for(const key of [...masterFields,'bg','fg','accent'])$(key).value=state[key]??'';
- $('background-opacity').value=state.backgroundOpacity??100;$('background-opacity-value').value=(state.backgroundOpacity??100)+'%';$('background-name').textContent=backgroundName||'未添加背景图';$('remove-background').disabled=!backgroundImage;
+ $('background-opacity').value=state.backgroundOpacity??100;$('background-opacity-value').value=(state.backgroundOpacity??100)+'%';$('background-name').textContent=backgroundName||'未添加背景图';$('remove-background').disabled=!backgroundImage;$('remove-case-photo').disabled=!userUploaded;
  $('export-quality').value=state.exportQuality||'highest';
  $('auto-ink').checked=state.autoInk??(userUploaded||Boolean(backgroundImage));
  $('font').value=state.font||'auto';$('font-size').value=state.fontSize;$('font-value').value=state.fontSize;
@@ -245,10 +245,20 @@ for(const [id,key,factor,out] of [['font-size','fontSize',1,'font-value'],['titl
 async function loadImage(src){const img=new Image(),blob=src instanceof Blob,url=blob?URL.createObjectURL(src):src;try{img.src=url;await img.decode();if(blob)img.historySource=src;return img;}finally{if(blob)URL.revokeObjectURL(url);}}
 $('background-upload').addEventListener('change',async()=>{const file=$('background-upload').files[0];$('background-upload').value='';if(!file)return;if(!file.type.startsWith('image/'))return toast('请选择图片文件');const version=++backgroundUploadVersion,url=URL.createObjectURL(file);try{let img=await loadImage(url);img.historySource=file;if(version!==backgroundUploadVersion)return;backgroundImage=img;backgroundName=file.name;state.backgroundOpacity=state.backgroundOpacity??100;sync();edited();toast('自定义背景已添加');}catch{toast('背景图片无法读取，请换一张 JPG 或 PNG');}finally{URL.revokeObjectURL(url);}});
 $('remove-background').addEventListener('click',()=>{backgroundUploadVersion++;backgroundImage=null;backgroundName='';sync();edited();toast('背景图已移除');});
+$('remove-case-photo').addEventListener('click',()=>{
+ if(!userUploaded)return;
+ const sample=sampleImages.get(catalog[state.layout].id)||sampleImages.get(masterPresets[0].id)||defaultSampleImage;
+ if(!sample)return;
+ uploadVersion++;
+ image=sample;imageName='示例图';userUploaded=false;
+ state.zoom=1;state.pan=50;state.panY=50;
+ sync();edited();toast('已移除上传的案例图，恢复模板示例图');
+});
 $('upload').addEventListener('change',async()=>{const file=$('upload').files[0];$('upload').value='';if(!file)return;if(!file.type.startsWith('image/'))return toast('请选择 JPG、PNG、WebP 等图片文件');const version=++uploadVersion;const url=URL.createObjectURL(file);try{let img=await loadImage(url);img.historySource=file;if(version!==uploadVersion)return;image=img;imageName=file.name;userUploaded=true;state.zoom=1;state.pan=50;state.panY=50;sync();edited();toast('案例图已替换，可调整裁切');}catch{toast('这张图片无法读取，请换一张 JPG 或 PNG');}finally{URL.revokeObjectURL(url);}});
 $('export-quality').addEventListener('change',()=>{state.exportQuality=$('export-quality').value;edited();});
 $('export').addEventListener('click',async()=>{if(!image)return;const button=$('export');button.disabled=true;try{try{await loadTitleFont(state.font);}catch{return toast('所选字体未加载，暂时无法按该字体导出');}await document.fonts.ready;const output=document.createElement('canvas');const size=currentExportSize();render(output,state,image,size.width);const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'));if(!blob)throw Error('export');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Cover-${output.width}x${output.height}-${String(state.serial).padStart(3,'0')}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast(`无损 PNG 已导出 · ${output.width} × ${output.height} px${size.limited?' · 已达浏览器尺寸上限':''}`);output.width=1;output.height=1;}catch{toast('当前浏览器无法完成此尺寸导出，请关闭其他页面后重试');}finally{button.disabled=false;}});
-try{await Promise.all([...masterPresets.map(async p=>{try{sampleImages.set(p.id,await loadImage(p.backgroundImage));}catch{}}),...uploadedPresets.map(async p=>{try{samplePhotoImages.set(p.id,await Promise.all(p.photoAssets.map(loadImage)));}catch{}})]);image=sampleImages.get(masterPresets[0].id)||await loadImage('/public/example.svg');$('style-group').value='全部样式';$('style-source').value='新参考 · 40款';selectMode(catalog.findIndex(p=>p.id==='aranya-1'));
+let defaultSampleImage=null;
+try{await Promise.all([...masterPresets.map(async p=>{try{sampleImages.set(p.id,await loadImage(p.backgroundImage));}catch{}}),...uploadedPresets.map(async p=>{try{samplePhotoImages.set(p.id,await Promise.all(p.photoAssets.map(loadImage)));}catch{}})]);image=sampleImages.get(masterPresets[0].id)||await loadImage('/public/example.svg');defaultSampleImage=image;$('style-group').value='全部样式';$('style-source').value='新参考 · 40款';selectMode(catalog.findIndex(p=>p.id==='aranya-1'));
  Object.assign(state,{
   title:'光落在日常',subtitle:'让自然光成为空间的一部分',brand:'空间设计案例',
   eyebrow:'SELECTED WORKS',kicker:'光线与材质',right:'01',

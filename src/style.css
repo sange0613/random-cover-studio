@@ -128,3 +128,7 @@
 @font-face{font-family:Zijian Nano OldSong;src:url(https://sange0613.github.io/zijian-text-layout/fonts/nano-oldsong-a.woff2) format("woff2");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:Zijian Siyin;src:url(https://sange0613.github.io/zijian-text-layout/fonts/siyin-song.woff2) format("woff2");font-style:normal;font-weight:400;font-display:swap}
 #font-load-status:not(:empty){font-size:11px;color:#51584f;margin:5px 0 8px}.type-tools #font-specimen:not([hidden]){margin-bottom:8px}
+.top-actions .image-actions{display:flex;align-items:center;gap:4px;min-width:0}
+.top-actions .image-actions :is(label,button){min-width:0;white-space:nowrap;padding-inline:9px;font-size:11px}
+.top-actions .image-actions button:disabled{opacity:.42;cursor:default}
+@media(max-width:850px){.top-actions .image-actions{display:grid;grid-template-columns:1fr;gap:3px}.top-actions .image-actions button{min-height:26px;padding-block:4px}}
