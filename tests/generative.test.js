@@ -30,5 +30,5 @@ test('fold composition is seeded, keeps text boxes separate and never draws guid
    }
   });
  }
- assert.equal(families.size,6);
+ assert.equal(families.size,12);
 });

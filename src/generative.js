@@ -4,7 +4,13 @@ export function seeded(seed){let n=(Number(seed)||1)>>>0;return ()=>{n=(Math.imu
 export const structureNames=['紧密信息栈','双栏错位','分段阶梯','边角平衡','横纵交错','大字与小注','倾斜信息块','双色叠印','黑白字格','圆形与图文'];
 const foldRoutes=[
  ['阶梯错位','yxyx'],['侧栏折返','xyyx'],['横贯刊头','yyxx'],
- ['对角留白','xxyy'],['上下换轴','yxxx'],['左右对页','xyxy']
+ ['对角留白','xxyy'],['上下换轴','yxxx'],['左右对页','xyxy'],
+ ['低位大字','yxyy',{x:.07,y:.23,w:.86,h:.69,reverse:true,share:.52}],
+ ['窄边竖签','xyyy',{x:.065,y:.08,w:.87,h:.84,share:.72,rail:true}],
+ ['上角悬置','yxyx',{x:.17,y:.065,w:.76,h:.65,reverse:false,share:.55}],
+ ['底边横带','yyxy',{x:.065,y:.08,w:.87,h:.84,reverse:false,share:.74}],
+ ['双翼夹空','xyxx',{x:.065,y:.12,w:.87,h:.77,share:.5,gap:.14}],
+ ['中段断开','yxyx',{x:.07,y:.07,w:.86,h:.86,share:.48,gap:.17}]
 ];
 
 export function generateFoldComposition(s){
@@ -12,7 +18,7 @@ export function generateFoldComposition(s){
  const random=seeded(seed);
  random();
  const family=Math.floor(random()*foldRoutes.length);
- const [name,axes]=foldRoutes[family];
+ const [name,axes,profile={}]=foldRoutes[family];
  const mirror=random()<.5;
  const reverse=random()<.5;
  const variation=(s.freeFreedom??65)/100;
@@ -25,7 +31,7 @@ export function generateFoldComposition(s){
   if(!content.length)return;
   if(content.length===1){
    const [kind,value]=content[0];
-   const sideways=kind!=='title'&&(items.length===1||(box.h>box.w*1.25&&kind!=='paragraph'));
+   const sideways=kind!=='title'&&(profile.rail||items.length===1||(box.h>box.w*1.25&&kind!=='paragraph'));
    items.push({...box,kind,value:String(value),rotate:sideways?(mirror?-90:90):0,
     align:mirror?'right':'left',size:kind==='title'?.16:kind==='name'?.065:.041});
    return;
@@ -34,18 +40,18 @@ export function generateFoldComposition(s){
   if(box.w<.23)axis='y';
   if(box.h<.20)axis='x';
   const length=axis==='x'?'w':'h';
-  const gap=.026+random()*.014;
+  const gap=depth===0&&profile.gap!==undefined?profile.gap:.026+random()*.014;
   const split=depth===0&&content[0][0]==='title'?1:Math.ceil(content.length/2);
-  const share=(depth===0&&split===1?.46:split/content.length)+(random()-.5)*.15*variation;
+  const share=(depth===0&&split===1?(profile.share??.46):split/content.length)+(random()-.5)*.15*variation;
   const firstSize=(box[length]-gap)*share;
   const secondSize=box[length]-gap-firstSize;
-  const flip=axis==='x'?mirror:reverse&&depth===0;
+  const flip=axis==='x'?mirror:(profile.reverse??reverse)&&depth===0;
   const first={...box,[length]:firstSize,[axis]:box[axis]+(flip?secondSize+gap:0)};
   const second={...box,[length]:secondSize,[axis]:box[axis]+(flip?0:firstSize+gap)};
   place(content.slice(0,split),first,depth+1);
   place(content.slice(split),second,depth+1);
  }
- place(blocks,{x:.065,y:.065,w:.87,h:.87});
+ place(blocks,{x:profile.x??.065,y:profile.y??.065,w:profile.w??.87,h:profile.h??.87});
  return {family,name:'折线 · '+name,items,rules:false,seed};
 }
 export function generateComposition(s){
