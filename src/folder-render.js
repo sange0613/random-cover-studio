@@ -40,12 +40,14 @@ export function renderFolder(c,s,img,W,H,p,photoSlots=[]){
   else if(e.type==='curve'){c.beginPath();for(const [op,...v] of e.commands){if(op==='M')c.moveTo(v[0]*W,v[1]*H);else if(op==='L')c.lineTo(v[0]*W,v[1]*H);else if(op==='C')c.bezierCurveTo(v[0]*W,v[1]*H,v[2]*W,v[3]*H,v[4]*W,v[5]*H);else if(op==='Z')c.closePath();}if(e.fill)c.fill();else{c.lineWidth=(e.lineWidth||.002)*W;c.stroke();}}
   else if(e.type==='path'||e.type==='polygon'){c.beginPath();e.points.forEach(([px,py],i)=>i?c.lineTo(px*W,py*H):c.moveTo(px*W,py*H));if(e.closed||e.type==='polygon')c.closePath();if(e.type==='polygon')c.fill();else{c.lineWidth=(e.lineWidth||.003)*W;c.stroke();}}
   else if(e.type==='photo'&&img){
-   const photo=photoSlots[e.slot??0]||img;
+   const edit=s.windowEdits?.[elementIndex];
+   const photo=edit?.image||photoSlots[e.slot??0]||img;
+   const crop={...s,...edit,preservePhotoColor:Boolean(edit?.image)||s.preservePhotoColor};
    c.beginPath();if(e.circle)c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);else c.rect(x,y,w,h);c.clip();
-   const iw=photo.naturalWidth||photo.width,ih=photo.naturalHeight||photo.height,scale=Math.max(w/iw,h/ih)*(s.zoom||1),dw=iw*scale,dh=ih*scale;
-   fillPhotoMatte(c,s,x,y,w,h);
-   if(e.gray&&!s.preservePhotoColor)c.filter='grayscale(1)';c.drawImage(photo,x+(w-dw)*(s.pan??50)/100,y+(h-dh)*(s.panY??50)/100,dw,dh);c.filter='none';
-   if(s.paletteId&&!s.preservePhotoColor){c.globalAlpha=.10;c.fillStyle=s.bg;c.fillRect(x,y,w,h);if(p.elements.some(t=>t.type==='text'&&inside(e,t.x+t.w/2,t.y+t.h/2))){c.globalAlpha=.22;c.fillStyle='#111713';c.fillRect(x,y,w,h);}}
+   const iw=photo.naturalWidth||photo.width,ih=photo.naturalHeight||photo.height,scale=Math.max(w/iw,h/ih)*(crop.zoom||1),dw=iw*scale,dh=ih*scale;
+   fillPhotoMatte(c,crop,x,y,w,h);
+   if(e.gray&&!crop.preservePhotoColor)c.filter='grayscale(1)';c.drawImage(photo,x+(w-dw)*(crop.pan??50)/100,y+(h-dh)*(crop.panY??50)/100,dw,dh);c.filter='none';
+   if(s.paletteId&&!crop.preservePhotoColor){c.globalAlpha=.10;c.fillStyle=s.bg;c.fillRect(x,y,w,h);if(p.elements.some(t=>t.type==='text'&&inside(e,t.x+t.w/2,t.y+t.h/2))){c.globalAlpha=.22;c.fillStyle='#111713';c.fillRect(x,y,w,h);}}
   }else if(e.type==='text'){
    if(e.clip){c.beginPath();c.rect(e.clip[0]*W,e.clip[1]*H,e.clip[2]*W,e.clip[3]*H);c.clip();}
    if(s.paletteId){const beneath=p.elements.slice(0,elementIndex).filter(a=>['rect','polygon','photo'].includes(a.type)&&inside(a,e.x+e.w/2,e.y+e.h/2)).at(-1);if(beneath?.type==='photo')c.fillStyle=s.photoInk;else{const bg=color(beneath?.color||'bg'),ink=color(e.color||'fg');if(/^#[0-9a-f]{6}$/i.test(bg)&&/^#[0-9a-f]{6}$/i.test(ink)&&contrast(ink,bg)<4.5){

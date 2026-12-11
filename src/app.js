@@ -31,8 +31,23 @@ let image=null,imageName='示例图',mode=String(state.layout),history=[],active
 const samplePhotoImages=new Map();
 let defaultSampleImage=null;
 let backgroundImage=null,backgroundName='',backgroundUploadVersion=0;
-function currentExportSize(){return exportDimensions(state.ratio,[image,backgroundImage,...(userUploaded?[]:samplePhotoImages.get(catalog[state.layout]?.id)||[])],undefined,state.exportQuality||'highest');}
-function render(canvas,s,img,width=900,automatic=true){renderCover(canvas,{...s,preservePhotoColor:userUploaded,autoInk:automatic&&(s.autoInk??(userUploaded||Boolean(backgroundImage)))},img,width,backgroundImage,userUploaded?[]:samplePhotoImages.get(catalog[s.layout]?.id)||[]);}
+let selectedWindow=-1;
+let windowPreset='';
+const windowImages=new Map();
+function photoEdits(s){
+ return s.photoWindows?.[catalog[s.layout]?.id]||{};
+}
+function renderWindowEdits(s){
+ return Object.fromEntries(Object.entries(photoEdits(s)).map(([key,edit])=>{
+  if(edit.file&&!windowImages.has(edit.id)){
+   windowImages.set(edit.id,null);
+   loadImage(edit.file).then(img=>{windowImages.set(edit.id,img);paint();}).catch(()=>windowImages.delete(edit.id));
+  }
+  return [key,{...edit,image:windowImages.get(edit.id)}];
+ }));
+}
+function currentExportSize(){return exportDimensions(state.ratio,[image,backgroundImage,...Object.values(photoEdits(state)).map(edit=>windowImages.get(edit.id)),...(userUploaded?[]:samplePhotoImages.get(catalog[state.layout]?.id)||[])],undefined,state.exportQuality||'highest');}
+function render(canvas,s,img,width=900,automatic=true){renderCover(canvas,{...s,windowEdits:renderWindowEdits(s),preservePhotoColor:userUploaded,autoInk:automatic&&(s.autoInk??(userUploaded||Boolean(backgroundImage)))},img,width,backgroundImage,userUploaded?[]:samplePhotoImages.get(catalog[s.layout]?.id)||[]);}
 let studioReady=false,userUploaded=false,copyEdited=false;const sampleImages=new Map();
 $('title').value=state.title;$('subtitle').value=state.subtitle;
 function toast(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),3200);}
@@ -121,6 +136,7 @@ $('font').addEventListener('change',()=>{state.font=$('font').value;previewFontK
 function filtered(){return filterStyles($('style-group').value||'全部样式',$('style-search').value,$('style-source').value||'全部');}
 const allLayers=Object.fromEntries(Object.keys(layerNames).map(key=>[key,true]));
 function updateStyleNote(){
+ updateWindowControls();
  const p=catalog[state.layout],isMaster=p.source==='master',isFolder=['folder','recommendation'].includes(p.source),isGenerative=p.source==='generative';
  document.querySelector('label[for="brand"]').textContent=isGenerative?'名称 / 作者':'品牌文字';document.querySelector('label[for="kicker"]').textContent=isGenerative?'日期 / 时间':'角标 / 落款';$('generative-controls').hidden=!isGenerative;$('paragraph-editor').hidden=!isGenerative;$('generative-actions').hidden=!isGenerative;if(isGenerative)$('free-structure').textContent='当前结构：'+generateComposition(state).name+' · 方案 '+(state.freeSeed??3011);
  $('selected-text-fields').hidden=!(isMaster||isFolder);
@@ -235,7 +251,7 @@ async function generateCandidates(){
   if(version!==candidateVersion||!$('candidate-dialog').open)return;
   const b=document.createElement('button'),canvas=document.createElement('canvas'),name=document.createElement('span'),color=document.createElement('small');
   b.className='candidate-card';b.setAttribute('aria-label',`套用候选 ${i+1}`);
-  renderCover(canvas,{...draft.state,preservePhotoColor:draft.userUploaded,autoInk:draft.state.autoInk??(draft.userUploaded||Boolean(draft.backgroundImage))},draft.image,480,draft.backgroundImage,draft.userUploaded?[]:samplePhotoImages.get(catalog[draft.state.layout].id)||[]);
+  renderCover(canvas,{...draft.state,windowEdits:renderWindowEdits(draft.state),preservePhotoColor:draft.userUploaded,autoInk:draft.state.autoInk??(draft.userUploaded||Boolean(draft.backgroundImage))},draft.image,480,draft.backgroundImage,draft.userUploaded?[]:samplePhotoImages.get(catalog[draft.state.layout].id)||[]);
   name.textContent=catalog[draft.state.layout].name;color.textContent=paletteLibrary.find(p=>p.id===draft.state.paletteId)?.name||'当前配色';
   b.append(canvas,name,color);b.addEventListener('click',()=>{
    rememberBeforeRandom();state=structuredClone(draft.state);image=draft.image;imageName=draft.imageName;backgroundImage=draft.backgroundImage;backgroundName=draft.backgroundName;userUploaded=draft.userUploaded;copyEdited=true;mode=String(state.layout);
@@ -355,7 +371,7 @@ try{const saved=await unpackHistory(await readHistory(),loadImage);if(!history.l
 studioReady=true;showStyles();
 
 function enlargeCover(){if(!image)return;render($('large-cover'),state,image,1440);$('large-cover-title').textContent=catalog[state.layout].name;$('cover-dialog').showModal();}
-$('enlarge-preview').addEventListener('click',enlargeCover);$('preview').addEventListener('click',()=>{if(!cropMode)enlargeCover();});$('preview').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enlargeCover();}});$('close-cover').addEventListener('click',()=>$('cover-dialog').close());
+$('enlarge-preview').addEventListener('click',enlargeCover);$('preview').addEventListener('click',()=>{if(!cropMode&&$('image-dialog').hidden)enlargeCover();});$('preview').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enlargeCover();}});$('close-cover').addEventListener('click',()=>$('cover-dialog').close());
 
 $('fold-compose').addEventListener('click',()=>{
  if(!studioReady||!image)return;
@@ -480,6 +496,7 @@ function showSavedTemplates(){
     const next=selectionDraft(index,{preserveCopy:!entry.id,resetPalette:true});
     state={...next,...structuredClone(entry.state),layout:index};
     if(entry.id){
+     state.photoWindows=assets.photoWindows;
      image=photo||sampleImages.get(preset.id)||defaultSampleImage;
      backgroundImage=background;
      userUploaded=Boolean(assets.userUploaded&&photo);
@@ -518,6 +535,7 @@ $('save-template-form').addEventListener('submit',async event=>{
  submit.disabled=true;
  try{
  const settings=structuredClone(state);
+ delete settings.photoWindows;
 
  const thumb=document.createElement('canvas');
  render(thumb,state,image,100);
@@ -526,7 +544,7 @@ $('save-template-form').addEventListener('submit',async event=>{
  try{
   await templateAssets(id,{
    photo:image.historySource||image.src,background:backgroundImage&&(backgroundImage.historySource||backgroundImage.src),
-   userUploaded,imageName,backgroundName
+   userUploaded,imageName,backgroundName,photoWindows:state.photoWindows
   });
  }catch{toast('模板图片未能保存');return;}
  if(updateTemplates([{id,name,presetId:preset.id,state:settings,thumbnail},...savedTemplates])){
@@ -583,3 +601,59 @@ for(const [id,field] of [['fold-x','foldSplitX'],['fold-y','foldSplitY']]){
   edited();
  });
 }
+
+function windowsForCurrent(){
+ return (catalog[state.layout]?.elements||[]).map((element,index)=>({element,index}))
+  .filter(({element})=>element.type==='photo');
+}
+function updateWindowControls(){
+ const windows=windowsForCurrent(),select=$('photo-window');
+ $('photo-window-tools').hidden=windows.length<2;
+ if(windowPreset!==catalog[state.layout]?.id){
+  windowPreset=catalog[state.layout]?.id;
+  selectedWindow=windows[0]?.index??-1;
+  select.replaceChildren(...windows.map(({index},i)=>new Option('图窗 '+(i+1),index)));
+ }
+ select.value=selectedWindow;
+ const edit=photoEdits(state)[selectedWindow]||{};
+ $('window-photo-name').textContent=edit.file?.name||'使用公共案例图或模板示例';
+ $('window-zoom').value=Math.round((edit.zoom??state.zoom??1)*100);
+ $('window-pan').value=edit.pan??state.pan??50;
+ $('window-pan-y').value=edit.panY??state.panY??50;
+}
+function setWindowEdit(index,edit){
+ const key=catalog[state.layout].id;
+ const entries={...photoEdits(state)};
+ if(edit)entries[index]=edit;else delete entries[index];
+ state.photoWindows={...state.photoWindows,[key]:entries};
+ edited();
+}
+$('photo-window').addEventListener('change',event=>{selectedWindow=Number(event.target.value);updateWindowControls();});
+$('window-upload').addEventListener('change',async event=>{
+ const file=event.target.files[0];
+ event.target.value='';
+ if(!file)return;
+ const layout=state.layout,index=selectedWindow;
+ try{
+  const img=await loadImage(file);
+  if(layout!==state.layout)return;
+  const id=crypto.randomUUID();
+  windowImages.set(id,img);
+  setWindowEdit(index,{file,id,zoom:1,pan:50,panY:50});
+ }catch{toast('这张图片无法读取');}
+});
+for(const [id,key,divisor] of [['window-zoom','zoom',100],['window-pan','pan',1],['window-pan-y','panY',1]]){
+ $(id).addEventListener('input',event=>setWindowEdit(selectedWindow,{...photoEdits(state)[selectedWindow],[key]:Number(event.target.value)/divisor}));
+}
+$('reset-window').addEventListener('click',()=>setWindowEdit(selectedWindow,null));
+$('preview').addEventListener('click',event=>{
+ if($('image-dialog').hidden||$('crop-mode').getAttribute('aria-pressed')==='true')return;
+ const bounds=event.currentTarget.getBoundingClientRect();
+ const x=(event.clientX-bounds.left)/bounds.width,y=(event.clientY-bounds.top)/bounds.height;
+ const windows=windowsForCurrent();
+ if(windows.length<2)return;
+ const hit=windows.reverse().find(({element:e})=>e.circle
+  ?((x-e.x)/e.w-.5)**2+((y-e.y)/e.h-.5)**2<=.25
+  :x>=e.x&&x<=e.x+e.w&&y>=e.y&&y<=e.y+e.h);
+ if(hit){selectedWindow=hit.index;updateWindowControls();}
+});

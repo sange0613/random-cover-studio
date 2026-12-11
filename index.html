@@ -87,7 +87,15 @@
    <span id="background-status">整页背景 · 未上传</span>
   </div>
   <details class="settings"><summary>自定义背景图</summary><p id="background-name" class="image-name">未添加背景图</p><div class="range-label"><label for="background-opacity">背景不透明度</label><output id="background-opacity-value">100%</output></div><input type="range" id="background-opacity" min="0" max="100" value="100"><p class="field-hint">0% 隐藏，100% 完全显示；底色来自当前配色。</p></details><details class="settings" open><summary>案例图裁切</summary><p id="image-name" class="image-name"></p><div class="range-label"><label for="zoom">缩放</label><output id="zoom-value">100%</output></div><input type="range" id="zoom" min="25" max="220" value="100"><div class="matte-controls"><label for="photo-matte-color">补边颜色</label><input id="photo-matte-color" type="color" value="#ffffff"><button type="button" id="sample-photo-matte">从案例图取色</button></div>
-<div class="range-label"><label for="pan">横向位置</label><output id="pan-value">50%</output></div><input type="range" id="pan" min="0" max="100" value="50"><div class="range-label"><label for="pan-y">纵向位置</label><output id="pan-y-value">50%</output></div><input type="range" id="pan-y" min="0" max="100" value="50"></details><button id="start-image-crop">在画布上拖动裁切</button></aside>
+<div class="range-label"><label for="pan">横向位置</label><output id="pan-value">50%</output></div><input type="range" id="pan" min="0" max="100" value="50"><div class="range-label"><label for="pan-y">纵向位置</label><output id="pan-y-value">50%</output></div><input type="range" id="pan-y" min="0" max="100" value="50"></details><details class="settings" id="photo-window-tools" open hidden><summary>单独编辑图窗</summary>
+<label for="photo-window">选择图窗（也可点击预览图）</label><select id="photo-window"></select>
+<p class="image-name" id="window-photo-name"></p>
+<label class="upload button" for="window-upload">替换这格照片</label><input id="window-upload" type="file" accept="image/*" hidden>
+<button type="button" id="reset-window">重置这格</button>
+<label for="window-zoom">这格缩放</label><input type="range" id="window-zoom" min="25" max="220" value="100">
+<label for="window-pan">这格横向位置</label><input type="range" id="window-pan" min="0" max="100" value="50">
+<label for="window-pan-y">这格纵向位置</label><input type="range" id="window-pan-y" min="0" max="100" value="50">
+</details><button id="start-image-crop">在画布上拖动裁切</button></aside>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 
