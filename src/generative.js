@@ -83,6 +83,7 @@ export function generateFoldComposition(s){
  return {family,name:'折线 · '+name,items,rules:false,seed};
 }
 export function generateComposition(s){
+ if(/^case[0-3]$/.test(s.freeRoute)&&!s.freeFold)return casePlan(s);
  if(s.freeFold)return generateFoldComposition(s);
  const r=seeded(s.freeSeed??3011),pick=n=>Math.floor(r()*n),freedom=(s.freeFreedom??65)/100,family=s.freeRoute!==undefined&&s.freeRoute!=='auto'?Math.max(0,Math.min(9,Number(s.freeRoute))):pick(10),m=.05,gap=.026;
  const sections=String(s.freeParagraphs??'').split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean);
@@ -121,4 +122,66 @@ export function generateComposition(s){
  if(family===7&&s.freeOverlay&&s.kicker)items.push({kind:'overlay',value:s.kicker,x:.08,y:.20,w:.84,h:.32,size:.055,ink:'accent',rotate:-8});
  if(family===9)items.unshift({kind:'circle',x:.52,y:.76,w:.37,h:.15});
  return {family,name:structureNames[family],items,rules:s.freeRules!==false,seed:s.freeSeed??3011};
+}
+
+// Case covers use the photo as the primary grid, with a shared caption baseline.
+export const caseRoutes=['刊头大图','侧栏画册','底部题签','错位图录'];
+function casePlan(s){
+ const seed=s.freeSeed??3011,r=seeded(seed);
+ const route=Number(s.freeRoute.slice(4)),items=[];
+ const [a,b]=(s.ratio||"3:4").split(':').map(Number),wide=a>b;
+ const shift=(r()-.5)*.1*(s.freeFreedom??65)/65;
+ const m=.055,span=1-2*m;
+ const add=(kind,value,x,y,w,h,size,align='left',extra={})=>{
+  if(String(value??'').trim())items.push({kind,value:String(value),x,y,w,h,size,align,...extra});
+ };
+ const title=(x,y,w,h)=>add('title',s.title,x,y,w,h,.155);
+ const photo=(x,y,w,h)=>{if(s.freePhoto!==false)items.push({kind:'photo',x,y,w,h});};
+ const note=(x,y,w,h)=>add('subtitle',s.subtitle,x,y,w,h,.034);
+ const body=(x,y,w,h)=>add('paragraph',s.freeParagraphs?.trim(),x,y,w,h,.021);
+ const foot=(y)=>{
+  add('name',s.brand,m,y,.51,.045,.021);
+  add('date',s.kicker,.58,y,.365,.045,.021,'right');
+ };
+ if(wide&&route===0){
+  title(m,.065,.58,.217);
+  note(.67,.075,.275,.106);
+  body(.67,.20,.275,.085);
+  photo(0,.32+shift*.32,1,.51-shift*.32);
+  foot(.887);
+ }else if(route===1||wide){
+  const edge=(wide?.38:.36)+shift;
+  const right=route===2||route===3;
+  const x=right?1-edge:m,w=edge-m,px=right?0:edge+.035,pw=1-edge-.035;
+  const inset=route===3?.045:0;
+  photo(px+inset,inset,pw-2*inset,1-inset*2);
+  add('name',s.brand,x,m,w,.06,.022);
+  title(x,route===2?.35:.16,w,.32);
+  note(x,route===2?.69:.51,w,.09);
+  body(x,route===2?.15:.65,w,.17);
+  add('date',s.kicker,x,.89,w,.055,.02);
+ }else if(route===0){
+  const y=.29+shift;
+  title(m,m,span,y-.14);
+  note(m,y-.073,span,.055);
+  photo(0,y,1,.81-y);
+  body(m,.835,span,.054);
+  foot(.91);
+ }else if(route===2){
+  const y=.54+shift;
+  photo(0,0,1,y);
+  title(m,y+.026,span,.15);
+  note(m,y+.19,span,.048);
+  body(m,y+.246,span,.042);
+  foot(.93);
+ }else{
+  const x=.215+shift;
+  add('name',s.brand,m,m,.52,.048,.023);
+  add('date',s.kicker,.59,m,.355,.048,.021,'right');
+  photo(x,.13,1-x-m,.49);
+  add('subtitle',s.subtitle,m,.13,.056,.49,.029,'right',{rotate:-90});
+  title(m,.65,span,.16);
+  body(x,.835,1-x-m,.11);
+ }
+ return {seed,name:'案例 · '+caseRoutes[route],family:s.freeRoute,items,rules:false,editorial:true};
 }

@@ -2,7 +2,7 @@ import {resolveTypography} from './typography.js';
 import {historyLimit,packHistory,unpackHistory,readHistory,writeHistory,templateAssets} from './history.js';
 import {exportDimensions} from './export-quality.js';
 import {styleFamilies,styleFamily,filterStyles,familyCount} from './style-families.js';
-import {generateComposition,structureNames} from './generative.js';
+import {generateComposition,structureNames,caseRoutes} from './generative.js';
 import {generativeStyles,applyGenerativeStyle} from './generative-styles.js';
 import {masterPresets,masterFields,applyMaster} from './master-presets.js';
 import {defaultLayers,layerNames} from './combination.js';
@@ -226,7 +226,7 @@ function selectionDraft(value,options={}){
  let next=structuredClone(state);
 next.layout=index;next.combination=null;
  if(['master','folder','recommendation'].includes(p.source)){next=applyMaster(next,p,index);next.font=p.font||'auto';if(!keepCopy)Object.assign(next,p.copy);if(!userUploaded){next.zoom=1;next.pan=50;next.panY=50;}}
- if(p.source==='generative'){next.freeFold=false;if(!next.freeTypography||options.resetPalette){next.freeTypography={heading:'bold',body:'sans'};next.freeDesign='custom';}if(!keepCopy)Object.assign(next,p.copy);next.freeParagraphs??=copyEdited?(next.body||''):p.copy.freeParagraphs;next.freeSeed=options.keepSeed?next.freeSeed:Math.floor(Math.random()*2147483647);next.freeFreedom??=65;next.ratio='3:4';next.font='auto';next.fontSize=110;if(!keepPalette)[next.bg,next.fg,next.accent]=p.colors;}
+ if(p.source==='generative'){next.freeFold=false;if(next.freeRoute?.startsWith('case'))next.freeRoute='auto';if(!next.freeTypography||options.resetPalette){next.freeTypography={heading:'bold',body:'sans'};next.freeDesign='custom';}if(!keepCopy)Object.assign(next,p.copy);next.freeParagraphs??=copyEdited?(next.body||''):p.copy.freeParagraphs;next.freeSeed=options.keepSeed?next.freeSeed:Math.floor(Math.random()*2147483647);next.freeFreedom??=65;next.ratio='3:4';next.font='auto';next.fontSize=110;if(!keepPalette)[next.bg,next.fg,next.accent]=p.colors;}
  if(p.source==='observed'){next.ratio=p.ratio;next.referenceKey=p.composition.slice(9);[next.bg,next.fg,next.accent]=p.colors;next.font='auto';next.fontSize=110;next.layers={...allLayers};if(!keepCopy)Object.assign(next,p.copy);}
  if(keepCopy)next=preserveCopy(previous,next,masterFields);
  if(keepPalette){for(const key of ['bg','fg','accent','photoInk','paletteId'])next[key]=previous[key];}else{delete next.paletteId;delete next.photoInk;}
@@ -424,7 +424,7 @@ $('remove-case-photo').addEventListener('click',()=>{
  state.zoom=1;state.pan=50;state.panY=50;
  sync();edited();toast('已移除上传的案例图，恢复模板示例图');
 });
-$('upload').addEventListener('change',async()=>{const file=$('upload').files[0];$('upload').value='';if(!file)return;if(!file.type.startsWith('image/'))return toast('请选择 JPG、PNG、WebP 等图片文件');const version=++uploadVersion;const url=URL.createObjectURL(file);try{let img=await loadImage(url);img.historySource=file;if(version!==uploadVersion)return;image=img;imageName=file.name;userUploaded=true;state.zoom=1;state.pan=50;state.panY=50;sync();edited();toast('案例图已替换，可调整裁切');}catch{toast('这张图片无法读取，请换一张 JPG 或 PNG');}finally{URL.revokeObjectURL(url);}});
+$('upload').addEventListener('change',async()=>{const file=$('upload').files[0];$('upload').value='';if(!file)return;if(!file.type.startsWith('image/'))return toast('请选择 JPG、PNG、WebP 等图片文件');const version=++uploadVersion;const url=URL.createObjectURL(file);try{let img=await loadImage(url);img.historySource=file;if(version!==uploadVersion)return;image=img;imageName=file.name;userUploaded=true;if(catalog[state.layout].source==='generative'&&state.freeRoute?.startsWith('case'))state.freePhoto=true;state.zoom=1;state.pan=50;state.panY=50;sync();edited();toast('案例图已替换，可调整裁切');}catch{toast('这张图片无法读取，请换一张 JPG 或 PNG');}finally{URL.revokeObjectURL(url);}});
 $('export-quality').addEventListener('change',()=>{state.exportQuality=$('export-quality').value;edited();});
 $('export').addEventListener('click',async()=>{if(!image)return;const button=$('export');button.disabled=true;try{try{await loadTitleFont(state.font);}catch{return toast('所选字体未加载，暂时无法按该字体导出');}if(!userUploaded){await loadPresetSample(catalog[state.layout]);if(!userUploaded)image=sampleImages.get(catalog[state.layout].id)||image;}await document.fonts.ready;const output=document.createElement('canvas');const size=currentExportSize();render(output,state,image,size.width);const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'));if(!blob)throw Error('export');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Cover-${output.width}x${output.height}-${String(state.serial).padStart(3,'0')}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast(`无损 PNG 已导出 · ${output.width} × ${output.height} px${size.limited?' · 已达浏览器尺寸上限':''}`);output.width=1;output.height=1;}catch{toast('当前浏览器无法完成此尺寸导出，请关闭其他页面后重试');}finally{button.disabled=false;}});
 try{
@@ -450,6 +450,19 @@ studioReady=true;showStyles();present=captureDraft();
 function enlargeCover(){if(!image)return;render($('large-cover'),state,image,1440);$('large-cover-title').textContent=catalog[state.layout].name;$('cover-dialog').showModal();}
 $('enlarge-preview').addEventListener('click',enlargeCover);$('preview').addEventListener('click',()=>{if(!cropMode&&$('image-dialog').hidden)enlargeCover();});$('preview').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enlargeCover();}});$('close-cover').addEventListener('click',()=>$('cover-dialog').close());
 
+$('case-compose').addEventListener('click',()=>{
+ if(!studioReady||!image)return;
+ rememberBeforeRandom();
+ const {ratio,freeParagraphs,body,font,fontSize,freeRoute}=state;
+ const routes=caseRoutes.map((_,i)=>'case'+i).filter(id=>id!==freeRoute);
+ const route=routes[Math.floor(Math.random()*routes.length)];
+ const next=selectionDraft(catalog.findIndex(p=>p.source==='generative'),{preserveCopy:true,preservePalette:true});
+ state={...next,ratio,font,fontSize,freeFold:false,freeRoute:route,freePhoto:userUploaded||!backgroundImage,
+  freeParagraphs:freeParagraphs??body??'',freeRules:false,freeTypography:{heading:route==='case2'?'serif':'bold',body:'sans'}};
+ mode=String(state.layout);
+ sync();edited();remember('案例构图');
+ toast(generateComposition(state).name+' · 已保留比例与文案');
+});
 $('fold-compose').addEventListener('click',()=>{
  if(!studioReady||!image)return;
  rememberBeforeRandom();
@@ -472,7 +485,7 @@ $('free-paragraphs').addEventListener('input',()=>{state.freeParagraphs=$('free-
 $('free-freedom').addEventListener('input',()=>{state.freeFreedom=Number($('free-freedom').value);$('free-freedom-value').value=state.freeFreedom;edited();});
 for(const [id,key] of [['free-rules','freeRules'],['free-photo','freePhoto']])$(id).addEventListener('change',()=>{state[key]=$(id).checked;edited();});
 
-for(const [value,label] of [['auto','随机 · 全部路线'],...structureNames.map((label,i)=>[String(i),label])]){const o=document.createElement('option');o.value=value;o.textContent=label;$('free-route').append(o);}
+for(const [value,label] of [['auto','随机 · 全部路线'],...caseRoutes.map((name,i)=>['case'+i,'案例 · '+name]),...structureNames.map((label,i)=>[String(i),label])]){const o=document.createElement('option');o.value=value;o.textContent=label;$('free-route').append(o);}
 $('free-route').addEventListener('change',()=>{state.freeRoute=$('free-route').value;state.freeFold=false;sync();edited();});$('free-overlay').addEventListener('change',()=>{state.freeOverlay=$('free-overlay').checked;edited();});
 
 for(const p of [{id:'custom',name:'保留当前字体与配色'},...generativeStyles]){const o=document.createElement('option');o.value=p.id;o.textContent=p.name;$('free-design').append(o);}

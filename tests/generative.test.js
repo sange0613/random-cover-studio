@@ -32,3 +32,21 @@ test('fold composition is seeded, keeps text boxes separate and never draws guid
  }
  assert.equal(families.size,12);
 });
+
+import {balanceHeadline} from '../src/generative-render.js';
+test('case headlines balance short last lines',()=>{
+ assert.deepEqual(balanceHeadline('光落在日常',4),['光落在','日常']);
+});
+test('case grids reserve an independent photo and preserve the five fields',()=>{
+ for(const ratio of ['3:4','16:9','9:16','1:1'])for(let i=0;i<4;i++)for(let seed=1;seed<100;seed++){
+  const state={...copy,ratio,freeSeed:seed*799,freeRoute:'case'+i,freeFreedom:100};
+  const {items}=generateComposition(state);
+  assert.equal(items.length,6);
+  assert.equal(items.filter(e=>e.kind==='photo').length,1);
+  assert.deepEqual(generateComposition({...state,freePhoto:false}).items,items.filter(e=>e.kind!=='photo'));
+  for(const [idx,a] of items.entries()){
+   assert.ok(a.x>=0&&a.y>=0&&a.x+a.w<=1.00001&&a.y+a.h<=1.00001);
+   for(const b of items.slice(idx+1))assert.ok(a.x+a.w<=b.x+.0001||b.x+b.w<=a.x+.0001||a.y+a.h<=b.y+.0001||b.y+b.h<=a.y+.0001);
+  }
+ }
+});
