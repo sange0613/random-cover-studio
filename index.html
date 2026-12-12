@@ -44,25 +44,21 @@
   </details>
  </aside>
  <section class="studio" aria-label="封面工作台">
-  <div class="canvas-toolbar"><h2>实时预览</h2><div class="preview-actions"><button id="open-images" type="button" aria-controls="image-dialog" aria-expanded="false">图片设置</button><button id="crop-mode" class="text-button" aria-pressed="false">拖动裁切</button><button id="enlarge-preview" class="text-button">放大查看</button><div class="ratio-group" aria-label="画布比例"><button data-ratio="original">原作</button><button data-ratio="3:4">3:4</button><button data-ratio="1:1">1:1</button><button data-ratio="9:16">9:16</button><button data-ratio="16:9">16:9</button></div></div></div>
+  <div class="canvas-toolbar"><div class="undo-tools"><button id="undo" title="撤销 (⌘/Ctrl Z)" disabled>↶ 撤销</button><button id="redo" title="重做 (⌘/Ctrl Shift Z)" disabled>↷ 重做</button></div><div class="preview-actions"><button id="open-images" type="button" aria-controls="image-dialog" aria-expanded="false">图片设置</button><button id="crop-mode" class="text-button" aria-pressed="false">拖动裁切</button><button id="enlarge-preview" class="text-button">放大查看</button><div class="ratio-group" aria-label="画布比例"><button data-ratio="original">原作</button><button data-ratio="3:4">3:4</button><button data-ratio="1:1">1:1</button><button data-ratio="9:16">9:16</button><button data-ratio="16:9">16:9</button></div></div></div>
   <div class="canvas-upload-row">
    <label class="upload button" for="background-upload">上传背景图</label><input type="file" id="background-upload" accept="image/*" hidden>
    <label class="upload button" for="upload">上传案例图</label><input type="file" id="upload" accept="image/*" hidden>
-  </div>
+  <span class="drop-note">拖图片到对应按钮即可替换</span><label class="ratio-lock"><input type="checkbox" id="lock-ratio">锁定比例</label></div>
   <div class="stage"><canvas id="preview" role="button" tabindex="0" aria-label="放大当前封面"></canvas></div>
   <div class="stage-footer"><span id="layout-name"></span><span id="canvas-size"></span></div>
   <section class="history-area" aria-label="历史版本"><div class="history-heading"><button id="save-template">存为模板</button><button id="save-version">保存版本</button><span>随机记录 <small id="count">0</small></span><div class="history-nav"><button id="history-prev" disabled>← 上一张</button><button id="history-next" disabled>下一张 →</button></div></div><div id="history"><p class="history-empty">随机封面自动保存，可随时回到上一张。</p></div></section>
  </section>
  <aside class="inspector rail" aria-label="样式选择面板">
   <div class="panel-heading"><h2>排版与配色</h2></div>
-   <details class="catalog-filter"><summary>我的模板 <span id="saved-template-count"></span></summary><div id="saved-templates"></div></details>
-   <div class="case-picks" aria-label="案例封面推荐">
-    <button type="button" data-case-preset="case-paper">留白宋体</button>
-    <button type="button" data-case-preset="case-full">满版粗黑</button>
-    <button type="button" data-case-preset="case-bauhaus">包豪斯图文</button>
-   </div>
-   <section class="generation-panel" aria-label="快速生成">
-   <label for="style-group">按构图选择</label><select id="style-group" aria-label="构图分类"></select>
+  <div class="tool-tabs"><button data-tool="draw" aria-pressed="true">生成</button><button data-tool="library" aria-pressed="false">模板</button><button data-tool="colors" aria-pressed="false">配色</button></div>
+  <div id="scope-tools"><div class="field-top"><label for="style-group">构图分类</label><button class="text-button" id="clear-filter" hidden>清除筛选</button></div><select id="style-group" aria-label="构图分类"></select></div>
+  <div id="draw">
+  <section class="generation-panel" aria-label="快速生成">
    <button id="random-style" class="random-button"><span class="random-copy"><strong>随机换一款</strong><small id="random-scope">在当前分类中探索</small></span><span class="random-arrow">↗</span></button>
    <button id="recolor-current" class="random-button recolor-button"><span class="random-copy"><strong>随机配色</strong><small>保留当前排版</small></span><span class="random-arrow" aria-hidden="true">↗</span></button>
    <div class="composition-shortcuts"><button id="fold-compose" class="generative-entry">折线构图 <span aria-hidden="true">↳</span></button><button id="enter-generative" class="generative-entry">生成新构图 <span>＋</span></button></div>
@@ -72,15 +68,26 @@
    <label class="random-option"><input id="random-with-color" type="checkbox" checked> 换排版时也换配色</label>
   </section>
    <div id="generative-actions" hidden><button id="regenerate">重新构图 ↗</button></div>  <section id="generative-controls" hidden><details class="settings"><summary>构图参数</summary><div id="fold-proportions" hidden><label for="fold-x">左右分割</label><select id="fold-x"><option value="0">自动随机</option><option value="30">30 / 70</option><option value="40">40 / 60</option><option value="50">50 / 50</option><option value="60">60 / 40</option><option value="70">70 / 30</option></select><label for="fold-y">上下分割</label><select id="fold-y"><option value="0">自动随机</option><option value="30">30 / 70</option><option value="40">40 / 60</option><option value="50">50 / 50</option><option value="60">60 / 40</option><option value="70">70 / 30</option></select></div><label for="free-design">字体与配色组合</label><select id="free-design"></select><label class="random-option"><input id="free-shuffle-design" type="checkbox"> 重新构图时也换字体配色</label><label for="free-route">构图路线</label><select id="free-route"></select><div class="range-label"><label for="free-freedom">变化幅度</label><output id="free-freedom-value">65</output></div><input type="range" id="free-freedom" min="0" max="100" value="65"><label class="random-option"><input id="free-rules" type="checkbox" checked> 分段细线</label><label class="random-option"><input id="free-photo" type="checkbox"> 加入照片窗口</label><label class="random-option"><input id="free-overlay" type="checkbox"> 允许双色文字叠印</label><p id="free-structure" class="field-hint"></p></details></section>
+  </div>
+  <div id="library" hidden>
+   <details class="catalog-filter"><summary>我的模板 <span id="saved-template-count"></span></summary><div id="saved-templates"></div></details>
+   <div class="case-picks" aria-label="案例封面推荐">
+    <button type="button" data-case-preset="case-paper">留白宋体</button>
+    <button type="button" data-case-preset="case-full">满版粗黑</button>
+    <button type="button" data-case-preset="case-bauhaus">包豪斯图文</button>
+   </div>
   <section class="style-section">
    <details class="catalog-filter"><summary>更多筛选</summary><label for="style-source">模板来源</label><select id="style-source"></select><input id="style-search" type="search" placeholder="搜索模板名称" aria-label="搜索样式"></details>
    <div class="catalog-tools"><span id="style-count"></span><button id="overview" class="text-button">全部预览</button></div>
    <div id="layout-list" class="modes"></div>
    <div class="reference-actions"><button id="reference">原图对照</button><button id="reference-copy">载入参考文字</button></div>
   </section>
-  <details class="settings"><summary>配色 <span id="palette-count"></span></summary><label for="palette-group">色系</label><select id="palette-group"></select><div class="palette-tools"><span id="palette-name">参考原配色</span><button id="random-palette" class="text-button">随机配色</button></div><div id="palettes" class="swatches"></div><div class="color-fields"><label>纸面底色 <input id="bg" type="color" value="#f5f0e0"></label><label>文字 <input id="fg" type="color" value="#080a07"></label><label>强调色 <input id="accent" type="color" value="#f5f2e9"></label></div></details>
-
   <details class="settings about-template"><summary>关于此模板</summary><p id="style-note" class="style-note"></p></details>
+  </div>
+  <div id="colors" hidden>
+  <section class="settings"><h3>配色 <span id="palette-count"></span></h3><label for="palette-group">色系</label><select id="palette-group"></select><div class="palette-tools"><span id="palette-name">参考原配色</span><button id="random-palette" class="text-button">随机配色</button></div><div id="palettes" class="swatches"></div><div class="color-fields"><label>纸面底色 <input id="bg" type="color" value="#f5f0e0"></label><label>文字 <input id="fg" type="color" value="#080a07"></label><label>强调色 <input id="accent" type="color" value="#f5f2e9"></label></div></section>
+
+  </div>
  </aside>
 <aside class="rail image-panel" id="image-dialog" hidden aria-labelledby="image-dialog-title"><div class="gallery-top"><h2 id="image-dialog-title">图片设置</h2><button id="close-images">关闭</button></div><div class="image-control-row"><button type="button" id="remove-background" disabled>移除背景</button><button type="button" id="remove-case-photo" disabled>移除案例图</button></div><div class="image-status" aria-label="已用图片">
    <span id="photo-status">模板照片 · 示例图</span>
