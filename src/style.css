@@ -240,3 +240,5 @@ html[data-theme="dark"]{color-scheme:dark;--text:#ebece6;--muted:#b2baad;--line:
 #toast{bottom:auto;top:12px}
 #case-compose{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 8px;padding:10px 12px;font-size:14px;font-weight:600;border-color:var(--line)}
 #case-compose small{font-weight:400;color:var(--muted)}
+#compare-pairs{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 10px;margin:8px 0;font-size:12px;font-weight:600}
+#compare-pairs span{font-size:11px;color:var(--muted);font-weight:400}

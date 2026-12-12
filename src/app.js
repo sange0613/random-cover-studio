@@ -10,7 +10,7 @@ import {observedPresets} from './reference-presets.js';
 import {catalog,filterCatalog,groups} from './catalog.js';
 import {palettes,dimensions,layoutNames} from './layout.js';
 import {render as renderCover} from './render.js';
-import {paletteLibrary,paletteGroups,paletteState} from './palettes.js';
+import {paletteLibrary,paletteGroups,paletteState,matchedPairs} from './palettes.js';
 import {randomIndex,preserveCopy,sampleIndices} from './selection.js';
 const $=id=>document.getElementById(id);
 function syncTheme(){
@@ -285,9 +285,29 @@ $('recolor-current').addEventListener('click',()=>{if(!studioReady||!image)retur
 let candidateVersion=0;
 let previousBatch=[];
 let previousColorBatch=[];
-async function generateCandidates(){
+function photoTone(img){
+ if(!img)return null;
+ const sample=document.createElement('canvas');
+ sample.width=sample.height=24;
+ const c=sample.getContext('2d');
+ c.drawImage(img,0,0,24,24);
+ const pixels=c.getImageData(0,0,24,24).data;
+ const sum=[0,0,0];
+ let count=0;
+ for(let i=0;i<pixels.length;i+=4){
+  const light=(pixels[i]+pixels[i+1]+pixels[i+2])/3;
+  if(pixels[i+3]<180||light<20||light>240)continue;
+  for(let k=0;k<3;k++)sum[k]+=pixels[i+k];
+  count++;
+ }
+ return count?sum.map(v=>v/count):null;
+}
+let pairRound=0;
+async function generateCandidates(pair=$('batch-mode').value==='pair'){
  if(!studioReady||!image)return;
- const colorOnly=$('batch-mode').value==='color';
+ const colorOnly=pair||$('batch-mode').value==='color';
+ const tone=pair?photoTone(userUploaded?image:backgroundImage||image):null;
+ const pairs=pair?matchedPairs(tone,pairRound++):null;
  const pool=filtered().map(p=>p.index);
  const unseen=pool.filter(index=>!previousBatch.includes(index));
  const preferred=sampleIndices(unseen,state.layout,6);
@@ -296,19 +316,21 @@ async function generateCandidates(){
  const paletteIndices=palettes.map((_,i)=>i);
  const freshColors=paletteIndices.filter(i=>!previousColorBatch.includes(palettes[i].id));
  const fresh=sampleIndices(freshColors,-1,6);
- const colors=[...fresh,...sampleIndices(paletteIndices.filter(i=>!fresh.includes(i)),-1,6-fresh.length)].map(i=>palettes[i]);
+ const colors=pair?pairs.map(entry=>entry.p):[...fresh,...sampleIndices(paletteIndices.filter(i=>!fresh.includes(i)),-1,6-fresh.length)].map(i=>palettes[i]);
  const targets=colorOnly?colors.map(()=>state.layout):indices;
  if(!targets.length)return toast('没有匹配的样式，请调整筛选');
  if(colorOnly)previousColorBatch=colors.map(p=>p.id);
  else previousBatch=indices;
+ $('regenerate-six').onclick=()=>generateCandidates(pair);
  const version=++candidateVersion,root=$('candidate-grid');root.replaceChildren();
- const direction=colorOnly?'同一排版 · 不同配色':$('style-group').value;
+ const direction=pair?(tone?'按图片色调搭配 · 保留排版':'字体与配色 · 保留排版'):colorOnly?'同一排版 · 不同配色':$('style-group').value;
  $('candidate-caption').textContent=`${direction} · ${targets.length} 张候选`;
  if(!$('candidate-dialog').open)$('candidate-dialog').showModal();
  const round={image,imageName,backgroundImage,backgroundName,userUploaded,copyEdited:true};
  const drafts=targets.map((index,i)=>{
   const s=colorOnly?structuredClone(state):selectionDraft(index,{preserveCopy:true,preservePalette:true});
   if(!colorOnly&&userUploaded){s.zoom=state.zoom;s.pan=state.pan;}
+  if(pair)s.font=pairs[i].font;
   const palette=(colorOnly||$('random-with-color').checked)?colors[i]:null;
   if(palette){Object.assign(s,paletteState(palette));s.freeBodyInk=undefined;if(catalog[index].source==='generative')s.freeDesign='custom';}
   const img=!colorOnly&&!userUploaded&&['master','folder','recommendation'].includes(catalog[index].source)?sampleImages.get(catalog[index].id)||sampleImages.get(masterPresets[0].id)||image:image;
@@ -325,7 +347,7 @@ async function generateCandidates(){
   const b=document.createElement('button'),canvas=document.createElement('canvas'),name=document.createElement('span'),color=document.createElement('small');
   b.className='candidate-card';b.setAttribute('aria-label',`套用候选 ${i+1}`);
   renderCover(canvas,{...draft.state,windowEdits:renderWindowEdits(draft.state),preservePhotoColor:draft.userUploaded,autoInk:draft.state.autoInk??(draft.userUploaded||Boolean(draft.backgroundImage))},draft.image,480,draft.backgroundImage,draft.userUploaded?[]:samplePhotoImages.get(catalog[draft.state.layout].id)||[]);
-  name.textContent=catalog[draft.state.layout].name;color.textContent=paletteLibrary.find(p=>p.id===draft.state.paletteId)?.name||'当前配色';
+  name.textContent=pair?pairs[i].label:catalog[draft.state.layout].name;color.textContent=paletteLibrary.find(p=>p.id===draft.state.paletteId)?.name||'当前配色';
   b.append(canvas,name,color);b.addEventListener('click',()=>{
    rememberBeforeRandom();state=structuredClone(draft.state);image=draft.image;imageName=draft.imageName;backgroundImage=draft.backgroundImage;backgroundName=draft.backgroundName;userUploaded=draft.userUploaded;copyEdited=true;mode=String(state.layout);
    sync();edited();showStyles();remember('候选');$('candidate-dialog').close();toast('已套用候选封面并保存');
@@ -333,9 +355,10 @@ async function generateCandidates(){
   await new Promise(resolve=>requestAnimationFrame(resolve));
  }
 }
-$('batch-mode').addEventListener('change',()=>{$('generate-six').disabled=!studioReady||(!filtered().length&&$('batch-mode').value!=='color');});
-$('generate-six').addEventListener('click',generateCandidates);
-$('regenerate-six').addEventListener('click',generateCandidates);
+$('batch-mode').addEventListener('change',()=>{$('generate-six').disabled=!studioReady||(!filtered().length&&$('batch-mode').value==='layout');});
+$('generate-six').onclick=()=>{pairRound=0;generateCandidates();};
+$('compare-pairs').onclick=()=>{pairRound=0;generateCandidates(true);};
+
 $('close-candidates').addEventListener('click',()=>$('candidate-dialog').close());
 $('candidate-dialog').addEventListener('close',()=>candidateVersion++);
 function updatePaletteName(){$('palette-name').textContent=paletteLibrary.find(p=>p.id===state.paletteId)?.name||'参考原配色';}
@@ -396,7 +419,7 @@ function showStyles(){
   const b=document.createElement('button');b.dataset.mode=p.index;b.className='template-card';b.setAttribute('aria-label',p.name);b.title=p.name+' · '+(p.note||'点击查看大图');
   const copy=document.createElement('span'),name=document.createElement('strong'),note=document.createElement('small');copy.className='template-copy';name.textContent=p.name;note.textContent=p.source==='generative'?'段落、字号与位置自动生成':['folder','recommendation'].includes(p.source)?p.note:p.source==='master'?templateDescriptions[p.composition.slice(7)]:p.source==='observed'?`视频 ${p.time} 秒`:'基础排版';copy.append(name,note);b.append(thumbnailObserver?document.createElement('canvas'):referenceCanvas(p),copy);root.append(b);thumbnailObserver?.observe(b);
  }
- $('style-count').textContent=`${entries.length} 个样式`+($('style-source').value&&$('style-source').value!=='全部'?' · '+$('style-source').value:'');$('random-style').title=`从当前筛选的 ${entries.length} 个模板中随机，保留文字和背景`;$('random-scope').textContent=`${$('style-group').value} · ${entries.length} 款可选`;$('random-style').disabled=!studioReady||!entries.length;$('generate-six').disabled=!studioReady||(!entries.length&&$('batch-mode').value!=='color');$('random-all').disabled=!studioReady;$('recolor-current').disabled=!studioReady; updateActiveStyle();
+ $('style-count').textContent=`${entries.length} 个样式`+($('style-source').value&&$('style-source').value!=='全部'?' · '+$('style-source').value:'');$('random-style').title=`从当前筛选的 ${entries.length} 个模板中随机，保留文字和背景`;$('random-scope').textContent=`${$('style-group').value} · ${entries.length} 款可选`;$('random-style').disabled=!studioReady||!entries.length;$('generate-six').disabled=!studioReady||(!entries.length&&$('batch-mode').value==='layout');$('random-all').disabled=!studioReady;$('recolor-current').disabled=!studioReady; updateActiveStyle();
  $('clear-filter').hidden=!$('style-search').value&&$('style-source').value==='全部'&&$('style-group').value==='全部样式';
  if(!entries.length){const empty=document.createElement('p');empty.className='style-note';empty.textContent='没有匹配的样式';root.append(empty);}
 }

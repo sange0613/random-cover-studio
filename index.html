@@ -20,6 +20,7 @@
 <div id="paragraph-editor" hidden><label for="free-paragraphs">分段内容</label><textarea id="free-paragraphs" maxlength="1800" rows="8" placeholder="每段之间空一行；段内回车保留换行。"></textarea><p class="field-hint">空一行分段，最多 8 个文字块。名称使用上方名称字段。</p></div>
   <section class="type-tools" aria-label="标题样式">
    <label for="font">标题字体</label><select id="font"><option value="auto">跟随版式</option><option value="editorial">经典衬线 · Bodoni / 宋体</option><option value="light">纤细黑体 · Helvetica Light</option><option value="bold">粗黑体 · Helvetica / 苹方</option><option value="condensed">窄体 · Arial Narrow</option><option value="script">英文手写 · Snell Roundhand</option><option value="rounded">圆体 · 圆体 / Arial Rounded</option><option value="mono">等宽体 · Menlo</option><option value="song">宋体 · 编辑与展览</option><option value="kai">楷体 · 人文与手作</option><option value="geometric">几何黑体 · 建筑与品牌</option><option value="humanist">人文黑体 · 清晰阅读</option><optgroup label="字间字体库"><option value="zijian-smiley">得意黑</option><option value="zijian-huiwen-mincho">汇文明朝体</option><option value="zijian-qiji-combo">黄令东齐伋复刻</option><option value="zijian-kinghwa-oldsong">京華老宋体</option><option value="zijian-chill-fangsong">寒蝉活仿宋</option><option value="zijian-dream-serif">梦源宋体</option><option value="zijian-zhuque-fangsong">朱雀仿宋</option><option value="zijian-danya-mincho">澹雅明体</option><option value="zijian-genwan-mincho">源雲明朝</option><option value="zijian-jyunsai-kaai">芫茜雅楷</option><option value="zijian-nano-oldsong-a">纳米老宋-A</option><option value="zijian-siyin-song">思印宋</option></optgroup></select>
+   <button id="compare-pairs">字体 × 配色 <span>对比 6 稿 ↗</span></button>
    <div id="font-specimen" aria-hidden="true"></div>
    <div id="font-load-status" role="status"></div>
    <div class="range-label"><label for="font-size">标题大小</label><output id="font-value">100%</output><button id="reset-title-size" type="button" class="text-button">恢复默认</button></div><input type="range" id="font-size" min="36" max="180" value="110">
@@ -63,7 +64,7 @@
    <button id="recolor-current" class="random-button recolor-button"><span class="random-copy"><strong>随机配色</strong><small>保留当前排版</small></span><span class="random-arrow" aria-hidden="true">↗</span></button>
    <button id="case-compose">案例构图 <small>图文重排 ↗</small></button>
    <div class="composition-shortcuts"><button id="fold-compose" class="generative-entry">折线构图 <span aria-hidden="true">↳</span></button><button id="enter-generative" class="generative-entry">生成新构图 <span>＋</span></button></div>
-   <div class="batch-options"><label for="batch-mode">候选变化</label><select id="batch-mode"><option value="layout">换排版</option><option value="color">只换配色</option></select></div>
+   <div class="batch-options"><label for="batch-mode">候选变化</label><select id="batch-mode"><option value="layout">换排版</option><option value="color">只换配色</option><option value="pair">字体 × 配色</option></select></div>
    <button id="generate-six" class="batch-button">生成 6 张候选</button>
    <div class="generation-secondary"><button id="random-all">探索全部</button></div>
    <label class="random-option"><input id="random-with-color" type="checkbox" checked> 换排版时也换配色</label>

@@ -15,3 +15,29 @@ export function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.m
 export const paletteLibrary=[...observedPresets.map((p,i)=>({id:`video-${i}`,name:`${p.time}s · ${['暖陶黑墨','米纸灰紫','墨绿黄铜','雾白墨绿','森林雾白','炭灰象牙','夜黑淡金','墨黑苔绿','灰蓝米金','深墨青绿'][i]}`,group:'视频取色',colors:p.colors,photoInk:'#f2eedf',origin:'saved-video-frame'})),...Object.entries(families).flatMap(([group,rows])=>rows.map(([name,...colors],i)=>({id:`${group}-${i}`,name,group,colors,photoInk:'#f5f0df',origin:'curated'})))];
 export const paletteGroups=['全部',...new Set(paletteLibrary.map(p=>p.group))];
 export function paletteState(p){return {bg:p.colors[0],fg:p.colors[1],accent:p.colors[2],photoInk:p.photoInk,paletteId:p.id};}
+
+// Match the photo's chromatic direction, independent of exposure.
+const pairings=[
+ ['纸与墨','song','宋体'],['夜色与金属','light','细黑'],
+ ['黑白层次','bold','粗黑'],['森林与苔','editorial','经典衬线'],
+ ['大地与陶','kai','楷体'],['蓝与灰','geometric','几何黑'],
+ ['柔和低彩','humanist','人文黑'],['克制撞色','condensed','窄黑']
+];
+function tint(rgb){
+ const mean=rgb.reduce((a,b)=>a+b,0)/3;
+ return rgb.map(v=>v-mean);
+}
+export function matchedPairs(rgb,round=0){
+ const target=tint(rgb||[135,128,115]);
+ const distance=hex=>{
+  const tone=tint(hex.slice(1).match(/../g).map(x=>parseInt(x,16)));
+  return Math.hypot(...tone.map((v,i)=>v-target[i]));
+ };
+ return pairings.map(([group,font,label])=>{
+  const options=paletteLibrary.filter(p=>p.group===group&&contrast(...p.colors)>=4.5)
+   .map(p=>({p,score:distance(p.colors[0])+.35*distance(p.colors[2])}))
+   .sort((a,b)=>a.score-b.score);
+  const {p,score}=options[round%options.length];
+  return {p,score,font,label};
+ }).sort((a,b)=>a.score-b.score).slice(0,6);
+}
