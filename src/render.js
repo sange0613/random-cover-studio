@@ -1,3 +1,4 @@
+import {renderBlue} from './blue.js';
 import {fillPhotoMatte} from './photo-matte.js';
 import {fillReadableText,enableAutoInk} from './auto-ink.js';
 import {renderGenerative} from './generative-render.js';
@@ -49,6 +50,7 @@ export function render(canvas,s,img,width=900,backgroundImage=null,photoSlots=[]
  const label=(t,x,y,w=360,align='left')=>text(c,t,x,y,w,58,14,s.fg,sans,'500',align);
  const rule=(x,y,w)=>{c.strokeStyle=s.fg;c.globalAlpha=.35;c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.stroke();c.globalAlpha=1;};
  const preset=catalog[s.layout];
+ if(preset?.family==='蓝字留白')return renderBlue(c,s,W,H,preset);
  if(preset?.source==='generative'){renderGenerative(c,s,img,W,H);return;}
  if(['folder','recommendation'].includes(preset?.source)){renderFolder(c,s,img,W,H,preset,photoSlots);return;}
  if(preset?.source==='master'){renderMaster(c,s,img,W,H,preset);return;}

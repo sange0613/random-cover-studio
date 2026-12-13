@@ -1,5 +1,5 @@
 import {catalog,filterCatalog} from './catalog.js';
-export const styleFamilies=['全部样式','留白','大字','图文','网格','自由构图'];
+export const styleFamilies=['全部样式','蓝字留白','留白','大字','图文','网格','自由构图'];
 const assignments={
  '留白':['base-1','video-pale-rays','folder-02','folder-07','folder-08','recommendation-09','recommendation-15','recommendation-24'],
  '大字':['base-0','base-6','video-photo-word','video-specimen','video-clash','video-blue-rail','folder-04','folder-14','folder-15','folder-23','recommendation-01','recommendation-02','recommendation-07','recommendation-08','recommendation-14','recommendation-16','recommendation-17','recommendation-18','recommendation-25','recommendation-27'],

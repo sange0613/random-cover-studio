@@ -217,7 +217,7 @@ function updateStyleNote(){
  $('kicker').hidden=isFolder&&!p.fields.includes('kicker');document.querySelector('label[for="kicker"]').hidden=$('kicker').hidden;document.querySelector('label[for="subtitle"]').parentElement.hidden=$('subtitle').hidden;
  document.querySelector('[data-ratio="original"]').hidden=!p.ratio;
  $('image-name').textContent=userUploaded?imageName:'示例背景 · 可上传替换';
- $('style-note').textContent=isGenerative?'参考文字海报的共同规律：密集信息、共用网格、分段横线和底部留白。每次重新构图随机调整布局和字号；导出与版本保存保留当前方案。':isFolder?`${p.note}。文字位置按原图设置，字体使用本机近似；照片窗口可上传替换。`:isMaster?`${p.credit}。${p.fontNote}`:p.source==='observed'?`视频 ${p.time} 秒 · ${p.fontNote}`:'基础排版';
+ $('style-note').textContent=p.family==='蓝字留白'?p.note:isGenerative?'参考文字海报的共同规律：密集信息、共用网格、分段横线和底部留白。每次重新构图随机调整布局和字号；导出与版本保存保留当前方案。':isFolder?`${p.note}。文字位置按原图设置，字体使用本机近似；照片窗口可上传替换。`:isMaster?`${p.credit}。${p.fontNote}`:p.source==='observed'?`视频 ${p.time} 秒 · ${p.fontNote}`:'基础排版';
  $('reference').disabled=!p.referenceImage;$('reference').title=p.referenceImage?'查看原始参考':'这款暂无可对照的单张原图';$('reference-copy').disabled=!['observed','master','folder','recommendation','generative'].includes(p.source);
 }
 function selectionDraft(value,options={}){
